@@ -1,0 +1,7 @@
+AMSForge OSDI template
+.model af_instance af_model
+N1 af_port0 af_instance
+.control
+pre_osdi model.osdi
+.endc
+.end

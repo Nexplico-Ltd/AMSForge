@@ -1,0 +1,28 @@
+// Center samples are rising clock edges; boundary samples are falling edges.
+// An early data transition raises UP, accelerating the VCO.
+module alexander_pd(data_bit, clock_bit, up, dn, recovered_data);
+  input integer data_bit, clock_bit;
+  output integer up=0, dn=0, recovered_data=0;
+  integer previous_center=0, boundary_sample=0;
+  integer have_center=0, have_boundary=0;
+
+  always @(negedge clock_bit) begin
+    boundary_sample=data_bit;
+    have_boundary=1;
+  end
+  always @(posedge clock_bit) begin
+    recovered_data=data_bit;
+    if (have_center && have_boundary) begin
+      if (previous_center != boundary_sample && boundary_sample == data_bit)
+        up=1;
+      else if (previous_center == boundary_sample && boundary_sample != data_bit)
+        dn=1;
+    end
+    previous_center=data_bit;
+    have_center=1;
+    have_boundary=0;
+    #100000;
+    up=0;
+    dn=0;
+  end
+endmodule

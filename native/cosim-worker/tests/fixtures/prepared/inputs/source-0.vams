@@ -1,0 +1,2 @@
+module top(p); inout p; electrical p; real control_sample,x;
+      analog begin I(p)<+1e-12*ddt(V(p)); end initial x=control_sample; endmodule

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Build and install the Rust event runtime and the native cosim worker for the nix
+# shell (ADR-037). Run it through the wrapper:  scripts/nix-run scripts/nix-setup-rust
+# Outputs go to $AMSFORGE_NIX_STATE (default: <repo>/.nix-state, git-ignored).
+set -euo pipefail
+repo="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+state="${AMSFORGE_NIX_STATE:-$repo/.nix-state}"
+export RUSTUP_TOOLCHAIN=1.75.0   # the pin in native/*/rust-toolchain.toml
+cd "$repo"
+rm -rf "$state/venv" "$state/runtime-build" "$state/worker" "$state/download"
+mkdir -p "$state"
+# pip's own downloader stalls on some networks, so fetch the single pinned wheel with
+# curl and verify its digest before an offline install.
+[ "$(cat native/event-runtime/build-requirements.lock)" = "maturin==1.8.3" ] || {
+    echo "error: build-requirements.lock changed; update the wheel URL and digest in $0" >&2; exit 1; }
+wheel=maturin-1.8.3-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.musllinux_1_1_x86_64.whl
+# A venv (seeing the shell's packages) gives `python -m maturin` a scripts directory.
+python -m venv --system-site-packages "$state/venv"
+export VIRTUAL_ENV="$state/venv" PATH="$state/venv/bin:$PATH"
+mkdir -p "$state/download"
+curl --fail --location --silent --show-error --retry 3 --output "$state/download/$wheel" \
+    "https://files.pythonhosted.org/packages/2e/6d/bf1b8bb9a8b1d9adad242b4089794be318446142975762d04f04ffabae40/$wheel"
+echo "11564fac7486313b7baf3aa4e82c20e1b20364aad3fde2ccbc4c07693c0b7e16  $state/download/$wheel" | sha256sum -c - >/dev/null \
+    || { echo "error: maturin wheel digest mismatch" >&2; exit 1; }
+python -m pip install --quiet --no-deps --no-index "$state/download/$wheel"
+python -m scripts.release.build_rust_runtime --output-dir "$state/runtime-build"
+python -m pip install --quiet --no-deps --no-index --upgrade "$state"/runtime-build/*.whl
+python -m scripts.release.build_cosim_worker --output "$state/worker"
+echo "Installed Rust runtime and cosim worker under $state"

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Run a command inside the AMSForge nix development shell (ADR-037).
+#   scripts/nix-run python -m pytest -q
+set -euo pipefail
+repo="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+nix_root="${AMSFORGE_NIX_ROOT:-/nix}"
+if ! mountpoint -q "$nix_root"; then
+    echo "error: $nix_root is not mounted; the nix store lives in ../nix-env/nix (see ../nix-env/README.md)" >&2
+    exit 2
+fi
+# shellcheck disable=SC1091
+. "$HOME/.nix-profile/etc/profile.d/nix.sh"
+state="${AMSFORGE_NIX_STATE:-$repo/.nix-state}"
+if [ ! -d "$state/venv" ]; then
+    echo "note: Rust runtime/worker not installed; run scripts/nix-run scripts/nix-setup-rust" >&2
+fi
+export AMSFORGE_NIX_STATE="$state"
+exec nix develop "$repo" --no-write-lock-file -c bash -c '
+if [ -d "$AMSFORGE_NIX_STATE/venv" ]; then
+    export VIRTUAL_ENV="$AMSFORGE_NIX_STATE/venv" PATH="$AMSFORGE_NIX_STATE/venv/bin:$PATH"
+    export AMSFORGE_NATIVE_COSIM_WORKER="$AMSFORGE_NIX_STATE/worker/amsforge-cosim-worker"
+fi
+exec "$@"' bash "$@"

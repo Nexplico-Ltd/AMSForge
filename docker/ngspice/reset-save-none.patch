@@ -1,0 +1,39 @@
+--- a/src/frontend/outitf.c
++++ b/src/frontend/outitf.c
+@@ -97,0 +98,8 @@
++
++#if defined(__GNUC__)
++__attribute__((visibility("hidden")))
++#endif
++void OUTresetSaveNone(void)
++{
++    savenone = FALSE;
++}
+--- a/src/frontend/outitf.h
++++ b/src/frontend/outitf.h
+@@ -67,0 +68,7 @@
++#ifdef SHARED_MODULE
++#if defined(__GNUC__)
++__attribute__((visibility("hidden")))
++#endif
++void OUTresetSaveNone(void);
++#endif
++
+--- a/src/sharedspice.c
++++ b/src/sharedspice.c
+@@ -1238 +1238,4 @@
+-            if (i == 0)
++            if (i == 0) {
++#ifdef SHARED_MODULE
++                OUTresetSaveNone();
++#endif
+@@ -1240 +1243 @@
+-            else
++            } else
+--- a/src/frontend/misccoms.c
++++ b/src/frontend/misccoms.c
+@@ -42,0 +43 @@
++extern wordlist *sourceinfo;
+@@ -97,0 +99,2 @@
++        /* The source-list nodes were released with the circuits. */
++        sourceinfo = NULL;

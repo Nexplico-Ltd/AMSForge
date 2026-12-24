@@ -1,0 +1,6 @@
+module ngspice_rc_feedback;
+  integer sense;
+  integer reacted;
+
+  always @(posedge sense) reacted = 1;
+endmodule

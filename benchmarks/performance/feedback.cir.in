@@ -1,0 +1,10 @@
+AMSForge performance RC feedback
+pre_osdi model.osdi
+.model af_instance af_model
+N1 stimulus out af_instance
+Vstim stimulus 0 dc 0 pulse(0 2.0 0 1u 1u 10m 20m)
+Vdrive drive 0 dc 0 external
+Rdrive drive out 1k
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9 method=trap
+.tran 1u ${stop} 0 1u
+.end

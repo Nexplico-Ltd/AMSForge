@@ -1,0 +1,6 @@
+Project capacitor
+pre_osdi model.osdi
+.model af_instance af_model
+N1 out af_instance
+.tran 1e-9 1e-6
+.end

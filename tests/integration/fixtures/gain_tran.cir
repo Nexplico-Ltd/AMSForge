@@ -1,0 +1,13 @@
+AMSForge spec check gain transient fixture
+.control
+pre_osdi model.osdi
+tran 10n 10u
+set wr_singlescale
+set wr_vecnames
+wrdata trace.dat v(in) v(out)
+.endc
+.model af_instance af_model
+Vin in 0 PULSE(0 1 1u 1u 1u 4u 10u)
+N1 in out af_instance
+Rload out 0 1k
+.end

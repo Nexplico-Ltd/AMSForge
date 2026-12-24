@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "top": "cdr_top",
+  "sources": [
+    "source/cdr_top.vams",
+    "source/prbs.vams",
+    "source/alexander_pd.vams",
+    "source/charge_pump.vams",
+    "source/loop_filter.vams",
+    "source/vco.vams"
+  ]
+}

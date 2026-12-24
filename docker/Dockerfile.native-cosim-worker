@@ -1,0 +1,42 @@
+# Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version 2.0.
+ARG AMSFORGE_TOOLCHAIN_RUNTIME_IMAGE=localhost/amsforge-rust-ci:docker-1ba9114922e4
+FROM ${AMSFORGE_TOOLCHAIN_RUNTIME_IMAGE} AS native-tools
+FROM docker.io/library/ubuntu:noble-20241015@sha256:278628f08d4979fb9af9ead44277dbc9c92c2465922310916ad0c46ec9999295 AS runtime
+ARG AMSFORGE_NATIVE_COSIM_REVISION=unresolved
+LABEL org.opencontainers.image.revision=${AMSFORGE_NATIVE_COSIM_REVISION}
+COPY --from=native-tools /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+RUN rm -f /etc/apt/sources.list.d/ubuntu.sources \
+    && printf '%s\n' \
+       'Types: deb' \
+       'URIs: https://snapshot.ubuntu.com/ubuntu/20250115T000000Z/' \
+       'Suites: noble noble-updates noble-security' \
+       'Components: main universe' \
+       'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
+       > /etc/apt/sources.list.d/ubuntu.sources \
+    && printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99amsforge-snapshot \
+    && apt-get -o APT::Update::Error-Mode=any update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+       binutils=2.42-4ubuntu2.3 ca-certificates=20240203 \
+       libgomp1=14.2.0-4ubuntu2~24.04 libstdc++6=14.2.0-4ubuntu2~24.04 \
+       libtinfo6=6.4+20240113-1ubuntu2 libzstd1=1.5.5+dfsg2-2build1.1 \
+       zlib1g=1:1.3.dfsg-3.1ubuntu2.1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY native-package /opt/amsforge/worker-package
+COPY native-package/amsforge-cosim-worker /opt/amsforge/bin/amsforge-cosim-worker
+COPY --from=native-tools /opt/amsforge/tools/openvaf /opt/amsforge/tools/openvaf
+COPY --from=native-tools /opt/amsforge/tools/ngspice-baseline /opt/amsforge/tools/ngspice-baseline
+COPY --from=native-tools /opt/amsforge/tools/ngspice-storage /opt/amsforge/tools/ngspice-storage
+COPY --from=native-tools /opt/amsforge/toolchain-record.json /opt/amsforge/identity/toolchain-record.json
+ENV PATH=/opt/amsforge/bin:/opt/amsforge/tools/openvaf/bin:/opt/amsforge/tools/ngspice-baseline/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LD_LIBRARY_PATH=/opt/amsforge/tools/ngspice-storage/lib:/opt/amsforge/tools/ngspice-baseline/lib \
+    AMSFORGE_NGSPICE_SHARED_LIBRARY=/opt/amsforge/tools/ngspice-storage/lib/libngspice.so \
+    OMP_NUM_THREADS=1
+RUN install -d -o 65532 -g 65532 /opt/amsforge/bin /opt/amsforge/identity \
+    && chmod 0555 /opt/amsforge/bin/amsforge-cosim-worker \
+    && mkdir -p /usr/share/licenses/amsforge-native \
+    && cp /opt/amsforge/tools/openvaf/share/LICENSE /usr/share/licenses/amsforge-native/openvaf-LICENSE \
+    && cp /opt/amsforge/tools/ngspice-storage/share/ngspice-COPYING /usr/share/licenses/amsforge-native/ngspice-COPYING \
+    && /opt/amsforge/bin/amsforge-cosim-worker --identity >/dev/null
+USER 1000:1000
+WORKDIR /workspace
+ENTRYPOINT ["/opt/amsforge/bin/amsforge-cosim-worker"]

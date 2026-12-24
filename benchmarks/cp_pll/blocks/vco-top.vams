@@ -1,0 +1,12 @@
+// A biased RC state supplies a coherent sampled voltage to the adapted VCO.
+module vco_block(control, clock);
+  inout control;
+  electrical control;
+  output integer clock;
+  parameter real bias=0.9;
+  analog begin
+    I(control)<+(V(control)-bias)/1000.0;
+    I(control)<+1e-12*ddt(V(control));
+  end
+  vco oscillator(.clk_out(clock));
+endmodule

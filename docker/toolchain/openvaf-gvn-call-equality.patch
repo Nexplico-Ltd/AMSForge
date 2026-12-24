@@ -1,0 +1,92 @@
+--- a/openvaf/mir_opt/src/global_value_numbering.rs
++++ b/openvaf/mir_opt/src/global_value_numbering.rs
+@@ -236,7 +236,7 @@
+             }
+             Opcode::Call => {
+                 let CallExprPayLoad { func_ref: func_ref_1, args: args1 } = self.payload.call();
+-                let CallExprPayLoad { func_ref: func_ref_2, args: args2 } = self.payload.call();
++                let CallExprPayLoad { func_ref: func_ref_2, args: args2 } = other.payload.call();
+                 if func_ref_1 != func_ref_2 {
+                     return false;
+                 }
+@@ -634,3 +634,6 @@
+         }
+     }
+ }
++
++#[cfg(test)]
++mod call_equality_tests;
+--- /dev/null
++++ b/openvaf/mir_opt/src/global_value_numbering/call_equality_tests.rs
+@@ -0,0 +1,71 @@
++fn call_equality_expression(
++    func: &mut mir::Function,
++    callee: u32,
++    arguments: &[u32],
++) -> super::GVNExpression {
++    let mut args = mir::ValueList::new();
++    for &argument in arguments {
++        args.push(mir::Value::from(argument), &mut func.dfg.insts.value_lists);
++    }
++    super::GVNExpression {
++        opcode: mir::Opcode::Call,
++        payload: super::GVNExprPayLoad {
++            call: std::mem::ManuallyDrop::new(super::CallExprPayLoad {
++                func_ref: mir::FuncRef::from(callee),
++                args,
++            }),
++        },
++    }
++}
++
++#[test]
++fn call_equality_distinguishes_functions() {
++    let mut func = mir::Function::new();
++    let a = call_equality_expression(&mut func, 0, &[0]);
++    let b = call_equality_expression(&mut func, 1, &[0]);
++    assert!(!a.eq(&b, &func));
++    assert!(!b.eq(&a, &func));
++}
++
++#[test]
++fn call_equality_distinguishes_arguments() {
++    let mut func = mir::Function::new();
++    let a = call_equality_expression(&mut func, 0, &[0]);
++    let b = call_equality_expression(&mut func, 0, &[1]);
++    assert!(!a.eq(&b, &func));
++    assert!(!b.eq(&a, &func));
++}
++
++#[test]
++fn call_equality_preserves_argument_order() {
++    let mut func = mir::Function::new();
++    let a = call_equality_expression(&mut func, 0, &[0, 1]);
++    let b = call_equality_expression(&mut func, 0, &[1, 0]);
++    assert!(!a.eq(&b, &func));
++}
++
++#[test]
++fn call_equality_distinguishes_arity() {
++    let mut func = mir::Function::new();
++    let a = call_equality_expression(&mut func, 0, &[]);
++    let b = call_equality_expression(&mut func, 0, &[0]);
++    assert!(!a.eq(&b, &func));
++}
++
++#[test]
++fn call_equality_accepts_identical_calls() {
++    let mut func = mir::Function::new();
++    let a = call_equality_expression(&mut func, 0, &[0, 1]);
++    let b = call_equality_expression(&mut func, 0, &[0, 1]);
++    assert!(a.eq(&b, &func));
++}
++
++#[test]
++fn call_equality_handles_empty_calls() {
++    let mut func = mir::Function::new();
++    let a = call_equality_expression(&mut func, 0, &[]);
++    let b = call_equality_expression(&mut func, 0, &[]);
++    let c = call_equality_expression(&mut func, 1, &[]);
++    assert!(a.eq(&b, &func));
++    assert!(!a.eq(&c, &func));
++}

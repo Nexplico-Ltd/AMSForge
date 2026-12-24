@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/aporiachip/cp-pll-verilogams",
+  "revision": "a6a1ea1c7dc2c300beb2b3e82d984122123a9c65",
+  "upstream_path": "src/lpf.vams",
+  "original_sha256": "468897a01c54d22ef517b88ced2e11dd76b82a14086b70f2e6158933feec78d1",
+  "adapted_sha256": "6ac20a7a198ca40b19b7fbae159af1a3eeed2afbf37124d4c1661e838dd51e20",
+  "adaptation": "Replace input in; with inout in; only.",
+  "license": "MIT as stated in upstream README; no standalone license file at this revision.",
+  "header_profile_version": "1"
+}

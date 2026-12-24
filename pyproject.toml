@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amsforge"
+version = "1.0.0"
+description = "Deterministic Verilog-AMS compatibility frontend and mixed-signal runtime"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = [
+  "lark>=1.2,<2",
+  "PyYAML>=6.0.2,<7",
+]
+
+[project.scripts]
+amsforge = "amsforge.cli:entrypoint"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"amsforge.frontend" = ["grammar.lark", "parser-tables.json", "parser-tables-*.bin"]
+"amsforge.agent_skills" = ["*/SKILL.md", "*/scripts/*.py", "*/references/*.md"]
+"amsforge.backends.ngspice" = ["inspection_policy.json", "inspection_fixtures/*.vams"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["rust_native: requires the optional Rust extension"]

@@ -1,0 +1,119 @@
+{
+  "command": "PYTHONPATH=src:. python3 -m benchmarks.cp_pll.reference.generate --output /tmp/cp-pll-reference",
+  "convergence_sha256": "9c2bc48bd8a21a36eb56d15452e91ad8f7b05e388aeb26bbc7b9f196062683f1",
+  "data_hashes": {
+    "reference/golden/continuous.json": "58956d45e38fa22543a7575f87c6a0e40a3dd86a18d9361c2dbd831428b97a43",
+    "reference/golden/nominal.json": "3a0cfdea927e381416a5dbd22be1ad66ad2aea6654091c4637619739d7bf5c2c"
+  },
+  "generated_before_dut_closed_loop": true,
+  "kind": "independent_equations_and_events_no_dut_traces",
+  "measured_refinement": {
+    "continuous-10-to-5ps": {
+      "acquisition_seconds": 0.0,
+      "activity_seconds": 0.0,
+      "auxiliary_volts": 2.0228263508670352e-13,
+      "control_volts": 2.007283228522283e-13,
+      "divided_edge_seconds": 0.0,
+      "frequency_ppm": 0.0,
+      "unmatched_divided_edges": {
+        "first": 0,
+        "second": 0
+      }
+    },
+    "continuous-20-to-10ps": {
+      "acquisition_seconds": 0.0,
+      "activity_seconds": 0.0,
+      "auxiliary_volts": 1.5787371410169726e-13,
+      "control_volts": 1.630917623174355e-13,
+      "divided_edge_seconds": 0.0,
+      "frequency_ppm": 0.0,
+      "unmatched_divided_edges": {
+        "first": 0,
+        "second": 0
+      }
+    },
+    "sampled-10-to-5ps": {
+      "acquisition_seconds": 0.0,
+      "activity_seconds": 0.0,
+      "auxiliary_volts": 1.1857181902996672e-13,
+      "control_volts": 1.212363542890671e-13,
+      "divided_edge_seconds": 0.0,
+      "frequency_ppm": 0.0,
+      "unmatched_divided_edges": {
+        "first": 0,
+        "second": 0
+      }
+    },
+    "sampled-20-to-10ps": {
+      "acquisition_seconds": 0.0,
+      "activity_seconds": 0.0,
+      "auxiliary_volts": 5.4511950509095186e-14,
+      "control_volts": 5.5289106626332796e-14,
+      "divided_edge_seconds": 0.0,
+      "frequency_ppm": 0.0,
+      "unmatched_divided_edges": {
+        "first": 0,
+        "second": 0
+      }
+    }
+  },
+  "sampled_vs_continuous_discrepancy": {
+    "acquisition_seconds": 0.0,
+    "activity_seconds": 6.052895000000156e-10,
+    "auxiliary_volts": 0.0035836593329303668,
+    "control_volts": 0.003988511872923151,
+    "divided_edge_seconds": 1.226725e-11,
+    "frequency_ppm": 7.724164543088136,
+    "unmatched_divided_edges": {
+      "first": 0,
+      "second": 1
+    }
+  },
+  "schema_version": "1.0",
+  "settings": {
+    "c1_farads": 2.5e-10,
+    "c2_farads": 5e-12,
+    "continuous_crossing_bracket_seconds": 2.5e-16,
+    "control_clamp_volts": [
+      0.0,
+      1.8
+    ],
+    "control_nominal_volts": 0.9,
+    "cp_amperes": 0.0001,
+    "divider_n": 200,
+    "divider_output_seconds": 5e-11,
+    "horizon_seconds": 4e-05,
+    "initial_auxiliary_volts": 0.0,
+    "initial_control_volts": 0.0,
+    "integrator": "classical RK4",
+    "kvco_hz_per_volt": 50000000.0,
+    "pfd_output_seconds": 8e-11,
+    "pfd_reset_seconds": 3e-10,
+    "r1_ohms": 25000,
+    "reference_first_rise_seconds": 1e-08,
+    "reference_hz": 50000000.0,
+    "refinement_steps_seconds": [
+      2e-11,
+      1e-11,
+      5e-12
+    ],
+    "rout_ohms": 100000000.0,
+    "scheduled_time_unit_seconds": 2.5e-16,
+    "uic": false,
+    "vco_f0_hz": 10000000000.0,
+    "voltage_observation_interval_seconds": 1e-09
+  },
+  "source_hashes": {
+    "closed_loop_measure.py": "e9c87203c49f8d799c3afc61fa9aeb6b34cfb93601a0a2146f1d3b11579220e3",
+    "generate.py": "0d9face96db89224839267d10b26281ffdbecafa31b768c637cb8383aff4b12b",
+    "loop.py": "bcbf4cb762f9055c77c6d947044b6b309342d4df6740c69ce8f60816c84ee810"
+  },
+  "uncertainty_envelope": {
+    "acquisition_seconds": 2e-08,
+    "activity_seconds": 1e-10,
+    "control_volts": 1e-05,
+    "divided_edge_seconds": 2e-12,
+    "mean_frequency_ppm": 2.0
+  },
+  "uncertainty_rationale": "Conservative acceptance envelopes bound the observed step-refinement differences; they are numerical uncertainty estimates, not a formal interval proof. The 0.25 fs crossing grid is included. Acquisition is the earliest persistent 1 us window, not a sub-window crossing estimate."
+}

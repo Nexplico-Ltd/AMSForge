@@ -1,0 +1,6 @@
+module shaped(a,b);
+  input a;
+  output b;
+  electrical a,b;
+  analog begin V(b) <+ V(a); end
+endmodule

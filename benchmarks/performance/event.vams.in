@@ -1,0 +1,9 @@
+// Deterministic performance workload; only supported scalar event semantics.
+module top;
+${declarations}
+always begin
+${assignments}
+  #0;
+  #${delay};
+end
+endmodule

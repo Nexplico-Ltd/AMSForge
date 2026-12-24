@@ -1,0 +1,33 @@
+{
+  "requirements": [
+    {
+      "id": "peak",
+      "kind": "max_value",
+      "max": 2.1,
+      "min": 1.9,
+      "signal": "v(out)",
+      "window": {
+        "from": "0",
+        "to": "3"
+      }
+    },
+    {
+      "band": {
+        "abs": 0.1,
+        "rel": 0.0
+      },
+      "id": "wave",
+      "kind": "waveform_band",
+      "reference": {
+        "path": "ref.csv",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "signal": "v(out)",
+      "window": {
+        "from": "0",
+        "to": "3"
+      }
+    }
+  ],
+  "schema_version": "1.0"
+}

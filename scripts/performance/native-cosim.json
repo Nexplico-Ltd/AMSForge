@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "launchers": ["docker", "podman"],
+  "arms": ["P", "H", "N"],
+  "rc_matrix": [
+    [4000000, 10000, 1],
+    [4000000, 1000, 1],
+    [4000000, 100000, 1],
+    [4000000, 10000, 0],
+    [4000000, 10000, 16],
+    [4000000, 1000, 16],
+    [8000000, 10000, 1]
+  ],
+  "warmups": 1,
+  "ordinary_trials": 5,
+  "wall_ratio_limit": 1.05,
+  "dense_worker_ratio_limit": 0.8,
+  "rss_fraction_limit": 0.05,
+  "rss_absolute_allowance_bytes": 4194304
+}

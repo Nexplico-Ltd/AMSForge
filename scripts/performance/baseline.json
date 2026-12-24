@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "scenarios": [
+    {
+      "id": "event-center",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "event-delay-1",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 1,
+      "probes": 1
+    },
+    {
+      "id": "event-delay-100",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 100,
+      "probes": 1
+    },
+    {
+      "id": "event-horizon-2000",
+      "family": "event",
+      "horizon": 2000,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "event-horizon-200000",
+      "family": "event",
+      "horizon": 200000,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "event-probes-0",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 0
+    },
+    {
+      "id": "event-probes-16",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 16
+    },
+    {
+      "id": "mixed-center",
+      "family": "mixed",
+      "horizon": 4000000,
+      "delay": 10000,
+      "probes": 1
+    },
+    {
+      "id": "mixed-delay-1000",
+      "family": "mixed",
+      "horizon": 4000000,
+      "delay": 1000,
+      "probes": 1
+    },
+    {
+      "id": "mixed-delay-100000",
+      "family": "mixed",
+      "horizon": 4000000,
+      "delay": 100000,
+      "probes": 1
+    },
+    {
+      "id": "mixed-horizon-2000000",
+      "family": "mixed",
+      "horizon": 2000000,
+      "delay": 10000,
+      "probes": 1
+    },
+    {
+      "id": "mixed-horizon-8000000",
+      "family": "mixed",
+      "horizon": 8000000,
+      "delay": 10000,
+      "probes": 1
+    },
+    {
+      "id": "mixed-probes-0",
+      "family": "mixed",
+      "horizon": 4000000,
+      "delay": 10000,
+      "probes": 0
+    },
+    {
+      "id": "mixed-probes-16",
+      "family": "mixed",
+      "horizon": 4000000,
+      "delay": 10000,
+      "probes": 16
+    }
+  ],
+  "timeout_seconds": 300
+}

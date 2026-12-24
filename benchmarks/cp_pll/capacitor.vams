@@ -1,0 +1,9 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+`include "disciplines.vams"
+module capacitor(p,n);
+inout p,n;
+electrical p,n;
+parameter real c=1e-9;
+analog begin I(p,n)<+c*ddt(V(p,n)); end
+endmodule

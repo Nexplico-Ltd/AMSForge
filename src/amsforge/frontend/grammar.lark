@@ -1,0 +1,98 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+// Recognition only; support policy is evaluated after parsing.
+start: module
+compilation_unit: module+
+module: "module" IDENTIFIER module_ports? ";" module_item* "endmodule"
+module_ports: "(" [identifier_list] ")"
+identifier_list: IDENTIFIER ("," IDENTIFIER)*
+
+?module_item: declaration | process | function_declaration | module_instance
+            | discipline_declaration | nature_declaration | connectmodule_declaration
+            | task_declaration | complex_declaration | class_declaration | interface_declaration
+?declaration: port_declaration | parameter_declaration | variable_declaration | net_declaration
+port_declaration: direction data_type? declarator_list ";"
+direction: "input" | "output" | "inout"
+parameter_declaration: "parameter" data_type declarator_list ";"
+variable_declaration: variable_type dimension* declarator_list ";"
+net_declaration: net_type dimension* declarator_list ";"
+complex_declaration: "complex" ("real" | "integer") declarator_list ";"
+variable_type: "real" | "integer" | "reg" | "logic" | "bit"
+net_type: "electrical" | "wire" | "tri" | "wreal"
+data_type: "real" | "integer" | "reg" | "logic" | "wire" | "bit" | "electrical" | "wreal"
+declarator_list: declarator ("," declarator)*
+declarator: IDENTIFIER dimension* ["=" expression]
+dimension: "[" expression ":" expression "]"
+
+?process: analog_process | initial_process | always_process
+analog_process: "analog" "begin" statement* "end"
+initial_process: "initial" statement_or_block
+always_process: "always" event_control? statement_or_block
+statement_or_block: block | statement
+block: "begin" statement* "end"
+event_control: "@" "(" event_expression_list ")" | "@" IDENTIFIER
+event_expression_list: event_expression (("or" | ",") event_expression)*
+event_expression: edge? expression
+edge: "posedge" | "negedge"
+
+?statement: contribution | assignment ";" | delay_statement
+          | if_statement | case_statement | event_statement | ";"
+contribution: expression "<+" expression ";"
+assignment: IDENTIFIER ("[" expression "]")* assignment_operator assignment_delay? expression
+assignment_operator: "=" | "<="
+assignment_delay: "#" "(" expression ")"
+delay_statement: "#" expression statement_or_block
+if_statement: "if" "(" expression ")" statement_or_block ["else" statement_or_block]
+case_statement: "case" "(" expression ")" case_item* "endcase"
+case_item: case_label_list ":" statement_or_block | "default" [":"] statement_or_block
+case_label_list: expression ("," expression)*
+event_statement: "@" "(" event_expression_list ")" statement_or_block
+
+?expression: conditional
+?conditional: logical_or ["?" expression ":" conditional]
+?logical_or: logical_and ("||" logical_and)*
+?logical_and: bitwise_or ("&&" bitwise_or)*
+?bitwise_or: bitwise_xor ("|" bitwise_xor)*
+?bitwise_xor: bitwise_and ("^" bitwise_and)*
+?bitwise_and: equality ("&" equality)*
+?equality: relational (("==" | "!=" | "===" | "!==") relational)*
+?relational: shift (("<" | "<=" | ">" | ">=") shift)*
+?shift: sum (("<<" | ">>") sum)*
+?sum: product (ADD_OP product)*
+?product: power (("*" | "/" | "%") power)*
+?power: unary ["**" power]
+?unary: UNARY_OP unary | atom
+?atom: NUMBER | STRING | call | IDENTIFIER | "(" expression ")" | concatenation
+concatenation: "{" [expression_list] "}"
+call: IDENTIFIER "(" [expression_list] ")"
+expression_list: expression ("," expression)*
+ADD_OP.2: "+" | "-"
+UNARY_OP: "+" | "-" | "!" | "~"
+
+function_declaration: "function" data_type? IDENTIFIER ["(" [function_port_list] ")"] ";" function_item* "endfunction"
+task_declaration: "task" IDENTIFIER ";" function_item* "endtask"
+class_declaration: "class" IDENTIFIER ";" class_item* "endclass"
+class_item: IDENTIFIER ";"
+interface_declaration: "interface" IDENTIFIER ";" interface_item* "endinterface"
+interface_item: IDENTIFIER ";"
+function_port_list: function_port ("," function_port)*
+function_port: direction? data_type? IDENTIFIER
+?function_item: declaration | assignment ";"
+discipline_declaration: "discipline" IDENTIFIER ";" discipline_item* "enddiscipline"
+discipline_item: IDENTIFIER ":" IDENTIFIER ";"
+nature_declaration: "nature" IDENTIFIER ";" nature_item* "endnature"
+nature_item: IDENTIFIER "=" expression ";"
+connectmodule_declaration: "connectmodule" IDENTIFIER ";" module_item* "endconnectmodule"
+
+IDENTIFIER: /\$?[A-Za-z_][A-Za-z0-9_$]*/
+NUMBER: /(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)[Kp](?![A-Za-z0-9_$])|[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?(?![A-Za-z0-9_$.])/
+%import common.ESCAPED_STRING -> STRING
+%import common.WS
+%ignore WS
+%ignore /\/\*[\s\S]*?\*\//
+%ignore /\/\/[^\n]*/
+
+module_instance: IDENTIFIER parameter_overrides? IDENTIFIER "(" [named_bindings] ")" ";"
+parameter_overrides: "#" "(" [named_bindings] ")"
+named_bindings: named_binding ("," named_binding)*
+named_binding: "." IDENTIFIER "(" expression ")"

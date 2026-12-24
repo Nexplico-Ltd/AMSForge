@@ -1,0 +1,21 @@
+{
+  "files": {
+    "adapted/cp.vams": "afb5246f2b1c2ad58bbcd041433a11ef91f12e379d023e86d589d9354f9f09be",
+    "adapted/divider.vams": "ec291fa0814cffa21a2e21960b44ab6cc3a47003bd046f41d1e585b0306eadde",
+    "adapted/lpf.vams": "8c99ebd0c8316851bf00cf0efc626d5bf8360fbbd737ef7c767b7125ed5f45b7",
+    "adapted/pfd.vams": "f40b2db412eacbb6ece780bcbd627a15b8708d4bbfcf5fff4a8d976b70240e9c",
+    "adapted/pll_top.vams": "635217a20e23a77303499e5b4cf9275535c619731be08d4aa768b9caa7b9fd54",
+    "adapted/vco.vams": "904d82ec43e36da5af61f9f82185b50a1f3fd26203266afadd966282541fb31a",
+    "lpf_inout.vams": "6ac20a7a198ca40b19b7fbae159af1a3eeed2afbf37124d4c1661e838dd51e20",
+    "upstream/README.md": "76123f02ab6e83050e570e0ee30610d62e2d6455725bb48a17815b4205c6959a",
+    "upstream/cp.vams": "ed2a7530062ce62a028a20622486669653e7d8936362f68bac032f494c056cbe",
+    "upstream/divider.vams": "53160f6d2a171ce007aa68861bc65695a4f1acae903ede1d3af96af0a6d9dce5",
+    "upstream/lpf.vams": "468897a01c54d22ef517b88ced2e11dd76b82a14086b70f2e6158933feec78d1",
+    "upstream/pfd.vams": "a47ddcaa6d269545bfe7b21aead2f180e879cb1fdb313cda404afbd002ffcbc2",
+    "upstream/pll_top.vams": "5bd4866aa2ac41fdba1a1ee13c6232f73ced152fd26b8bd2d8e7ba5a7df094df",
+    "upstream/vco.vams": "5b64acd1c624b62979c7ba34b1dfbe12927711808301ac48d0be688f3079ef81"
+  },
+  "repository": "https://github.com/aporiachip/cp-pll-verilogams",
+  "revision": "a6a1ea1c7dc2c300beb2b3e82d984122123a9c65",
+  "schema_version": "1.0"
+}

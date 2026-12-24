@@ -1,0 +1,8 @@
+module broken(in, out);
+  input in;
+  output out;
+  electrical in, out;
+  analog begin
+    V(out) <+ ;
+  end
+endmodule

@@ -1,0 +1,11 @@
+module independent_initials;
+  parameter integer P = 2;
+  integer x, y;
+  initial begin
+    x = P;
+    x = x + 1;
+  end
+  initial begin
+    y = P * 2;
+  end
+endmodule

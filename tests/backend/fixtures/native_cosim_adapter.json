@@ -1,0 +1,86 @@
+{
+  "backend": {
+    "a2d": [
+      {
+        "bridge_id": "sense",
+        "node": "out",
+        "threshold_volts": {
+          "$real": "3fe0000000000000"
+        },
+        "hysteresis_volts": {
+          "$real": "0000000000000000"
+        },
+        "edge_direction": "both",
+        "observation": "capacitor_state"
+      }
+    ],
+    "d2a": [
+      {
+        "channel": "drive",
+        "source_name": "Vdrive",
+        "source_kind": "voltage"
+      }
+    ],
+    "sampled_real": [],
+    "cross": [],
+    "max_step_seconds": [
+      "1",
+      "174876e800"
+    ],
+    "wall_timeout_seconds": {
+      "$real": "403e000000000000"
+    },
+    "library_path": null,
+    "capacitor_state_nodes": [],
+    "model_output_nodes": [],
+    "model_input_nodes": [],
+    "solver_precision": null
+  },
+  "bindings": {
+    "a2d": [
+      {
+        "id": "sense",
+        "target": "clk",
+        "channel": "sense",
+        "span": {
+          "path": "adapter-test.vams",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          }
+        }
+      }
+    ],
+    "d2a": [
+      {
+        "id": "stim",
+        "source": "value",
+        "channel": "drive",
+        "value_map": [],
+        "span": {
+          "path": "adapter-test.vams",
+          "start": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "offset": 0,
+            "line": 1,
+            "column": 1
+          }
+        }
+      }
+    ],
+    "sampled_real": [],
+    "cross": [],
+    "settle_d2a_before_a2d": false
+  },
+  "deck": "Native adapter RC contract\nVdrive input 0 dc 0 external\nR1 input out 1k\nC1 out 0 1p\n.tran 10p 4n\n.end\n"
+}

@@ -1,0 +1,13 @@
+// Intended CDR hierarchy. Bridge ownership is declared in later project configuration.
+module cdr_top(data_voltage, up_voltage, dn_voltage, control, clock_voltage);
+  inout data_voltage, up_voltage, dn_voltage, control, clock_voltage;
+  electrical data_voltage, up_voltage, dn_voltage, control, clock_voltage;
+  integer stimulus_bit, sliced_bit, recovered_clock, up, dn, recovered_data;
+
+  prbs stimulus(.bit_out(stimulus_bit));
+  alexander_pd detector(.data_bit(sliced_bit), .clock_bit(recovered_clock),
+                         .up(up), .dn(dn), .recovered_data(recovered_data));
+  charge_pump pump(.up_voltage(up_voltage), .dn_voltage(dn_voltage), .control(control));
+  loop_filter filter(.control(control));
+  vco oscillator(.control(control), .clock_voltage(clock_voltage));
+endmodule

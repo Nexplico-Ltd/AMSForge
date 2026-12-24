@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "top": "vco_block",
+  "sources": [
+    "blocks/vco-top.vams",
+    "adapted/vco.vams"
+  ]
+}

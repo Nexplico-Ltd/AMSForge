@@ -1,0 +1,36 @@
+# Optional Rust builder and installed runtime; native solver inputs come from CI.
+ARG AMSFORGE_CI_IMAGE=localhost/amsforge-ci:m41-minimal-smoke
+ARG AMSFORGE_RUST_BUILD_BASE=localhost/amsforge-toolchain:m41
+FROM ${AMSFORGE_CI_IMAGE} AS base
+FROM ${AMSFORGE_RUST_BUILD_BASE} AS builder
+USER root
+ENV CARGO_BUILD_JOBS=2
+RUN set -eu; \
+    packages='rustc=1.75.0+dfsg0ubuntu1-0ubuntu7.1 cargo=1.75.0+dfsg0ubuntu1-0ubuntu7.1 build-essential=12.10ubuntu1 python3-dev=3.12.3-0ubuntu2'; \
+    ready=true; \
+    for package in ${packages}; do \
+        installed=$(dpkg-query -W -f='${Status} ${Version}' "${package%%=*}" 2>/dev/null || true); \
+        [ "${installed}" = "install ok installed ${package#*=}" ] || ready=false; \
+    done; \
+    if [ "${ready}" = false ]; then \
+        apt-get -o APT::Update::Error-Mode=any update; \
+        apt-get install --yes --no-install-recommends ${packages}; \
+    fi; \
+    rm -rf /var/lib/apt/lists/* /opt/amsforge/venv /opt/amsforge/source /wheelhouse
+COPY --from=base /opt/amsforge/venv /opt/amsforge/venv
+COPY --from=base /opt/amsforge/source /opt/amsforge/source
+RUN /opt/amsforge/venv/bin/python -m pip install --no-cache-dir \
+       -r /opt/amsforge/source/native/event-runtime/build-requirements.lock
+WORKDIR /opt/amsforge/source
+RUN /opt/amsforge/venv/bin/python -m scripts.release.build_rust_runtime --output-dir /wheelhouse
+RUN PYO3_PYTHON=/opt/amsforge/venv/bin/python cargo test \
+    --manifest-path native/event-runtime/Cargo.toml --locked --offline
+
+FROM base AS runtime
+USER root
+COPY --from=builder /wheelhouse /opt/amsforge/rust-build
+RUN /opt/amsforge/venv/bin/python -m pip install --no-index --no-deps /opt/amsforge/rust-build/*.whl
+USER 1000:1000
+WORKDIR /workspace
+ENTRYPOINT ["amsforge"]
+CMD ["--help"]

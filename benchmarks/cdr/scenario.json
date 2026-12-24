@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "name": "prbs7-gigabit-nominal",
+  "channel": "unity",
+  "event_priority": ["data", "clock", "pd", "pump"],
+  "timing": {
+    "bit_period_seconds": {"numerator": 1, "denominator": 1000000000},
+    "horizon_seconds": {"numerator": 4096, "denominator": 1000000000},
+    "observation_period_seconds": {"numerator": 1, "denominator": 1000000000},
+    "crossing_resolution_seconds": {"numerator": 1, "denominator": 1000000000000000},
+    "jitter_seconds": 0.0
+  },
+  "prbs": {
+    "order": 7,
+    "polynomial": "x^7+x^6+1",
+    "shift": "right",
+    "output_bit": 0,
+    "seed": 1
+  },
+  "nrz": {"low_volts": 0.0, "high_volts": 1.8},
+  "pd": {
+    "center_edge": "rising",
+    "boundary_edge": "falling",
+    "initial_clock": 0,
+    "pulse_width_seconds": {"numerator": 1, "denominator": 10000000000}
+  },
+  "loop": {
+    "initial_frequency_hz": 995000000.0,
+    "nominal_frequency_hz": 1000000000.0,
+    "initial_phase_cycles": 0.6,
+    "vco_gain_hz_per_volt": 100000000.0,
+    "control_initial_volts": 0.0,
+    "capacitance_farads": 1e-12,
+    "resistance_ohms": 100000.0,
+    "pump_current_amperes": 2e-5,
+    "slicer_threshold_volts": 0.9
+  }
+}

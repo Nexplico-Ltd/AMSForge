@@ -1,0 +1,14 @@
+AMSForge derivative lpf probe
+.model af_instance af_model
+Vstim vin 0 PWL(0 0 1u 0 2u 1 50u 1)
+N1 vin vout af_instance
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9 method=trap
+.control
+pre_osdi model.osdi
+set wr_singlescale
+set numdgt=15
+tran 1n 50u 0 1n
+wrdata trace.dat v(vin) v(vout) i(Vstim)
+quit
+.endc
+.end

@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "module": "cdr_top",
+  "bridges": {
+    "a2d": [
+      {
+        "id": "sliced_bit",
+        "target": "sliced_bit",
+        "channel": "sliced_bit",
+        "quantity": "voltage",
+        "threshold": 0.9,
+        "hysteresis": 0.0,
+        "edge_direction": "both",
+        "encoding": "binary"
+      },
+      {
+        "id": "recovered_clock",
+        "target": "recovered_clock",
+        "channel": "recovered_clock",
+        "quantity": "voltage",
+        "threshold": 0.9,
+        "hysteresis": 0.0,
+        "edge_direction": "both",
+        "encoding": "binary"
+      }
+    ],
+    "d2a": [
+      {
+        "id": "stimulus_bit",
+        "source": "stimulus_bit",
+        "channel": "stimulus_bit",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.8
+          ]
+        ],
+        "update": "ideal"
+      },
+      {
+        "id": "up",
+        "source": "up",
+        "channel": "up",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.8
+          ]
+        ],
+        "update": "ideal"
+      },
+      {
+        "id": "dn",
+        "source": "dn",
+        "channel": "dn",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.8
+          ]
+        ],
+        "update": "ideal"
+      }
+    ]
+  },
+  "runtime": {
+    "tick_period_seconds": {
+      "numerator": 1,
+      "denominator": 1000000000000000
+    },
+    "event_time_tolerance_seconds": {
+      "numerator": 0,
+      "denominator": 1
+    },
+    "settle_d2a_before_a2d": true,
+    "cdr_observations": true
+  },
+  "backends": {
+    "ngspice": {
+      "a2d": [
+        {
+          "channel": "sliced_bit",
+          "node": "data_voltage",
+          "observation": "ideal_source"
+        },
+        {
+          "channel": "recovered_clock",
+          "node": "clock_voltage",
+          "observation": "model_output"
+        }
+      ],
+      "d2a": [
+        {
+          "channel": "stimulus_bit",
+          "source_name": "Vstimulus_bit",
+          "source_kind": "voltage"
+        },
+        {
+          "channel": "up",
+          "source_name": "Vup",
+          "source_kind": "voltage"
+        },
+        {
+          "channel": "dn",
+          "source_name": "Vdn",
+          "source_kind": "voltage"
+        }
+      ],
+      "max_step_seconds": {
+        "numerator": 1,
+        "denominator": 1000000000000
+      },
+      "wall_timeout_seconds": 1800
+    }
+  }
+}

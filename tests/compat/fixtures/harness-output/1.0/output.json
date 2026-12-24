@@ -1,0 +1,1 @@
+{"diagnostics":[],"envelope":{"artifacts":[],"command":"analyze","diagnostics":[],"exit_code":0,"logs":[],"result":null,"schema_version":"1.0","stage":"analyze","status":"ok","tool":{"name":"amsforge","version":"0.4.0"}},"harness":{"attempt":1,"lock":"ok","max_attempts":8,"next":"proceed","next_stage":"compile","session":"/ABSOLUTE-PATH","stage":"analyze"},"schema_version":"1.0"}

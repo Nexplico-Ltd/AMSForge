@@ -1,0 +1,11 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+module gain(in, out);
+  input in;
+  output out;
+  electrical in, out;
+  parameter real gain = 2.0;
+  analog begin
+    V(out) <+ gain * V(in);
+  end
+endmodule

@@ -1,0 +1,16 @@
+include LICENSE
+include MANIFEST.in
+include NOTICE
+include README.md
+include pyproject.toml
+include requirements.lock
+recursive-include src *.py *.lark
+recursive-include src/amsforge/agent_skills *.md *.py
+include src/amsforge/frontend/parser-tables.json src/amsforge/frontend/parser-tables-*.bin
+global-exclude *.py[cod] *.so *.dll *.dylib *.pyd *.raw
+
+include native/event-runtime/Cargo.toml native/event-runtime/Cargo.lock
+include native/event-runtime/pyproject.toml native/event-runtime/rust-toolchain.toml
+include native/event-runtime/build-requirements.lock native/event-runtime/dependencies.json
+include native/event-runtime/LICENSE native/event-runtime/NOTICE native/event-runtime/README.md
+recursive-include native/event-runtime/src *.rs

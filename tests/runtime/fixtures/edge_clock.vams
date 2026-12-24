@@ -1,0 +1,14 @@
+module edge_clock;
+    integer clk, rising_count, falling_count;
+
+    initial begin
+        clk = 1;
+        #1 clk = 0;
+        #1 clk = 1;
+        #1 clk = 0;
+        #1 clk = 1;
+    end
+
+    always @(posedge clk) rising_count = 1;
+    always @(negedge clk) falling_count = 1;
+endmodule

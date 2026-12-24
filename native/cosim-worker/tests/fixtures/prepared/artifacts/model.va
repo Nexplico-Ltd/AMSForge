@@ -1,0 +1,8 @@
+`include "disciplines.vams"
+module af_model(af_d0);
+inout af_d0;
+electrical af_d0;
+analog begin
+  I(af_d0) <+ (1e-12 * ddt(V(af_d0)));
+end
+endmodule

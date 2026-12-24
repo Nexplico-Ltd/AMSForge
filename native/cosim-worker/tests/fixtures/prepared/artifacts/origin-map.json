@@ -1,0 +1,292 @@
+{
+  "backend_names": {
+    "af_s0": "af_d0"
+  },
+  "backend_ports": [
+    {
+      "name": "af_d0",
+      "symbol": "af_s0",
+      "template_node": "af_port0"
+    }
+  ],
+  "origins": [
+    {
+      "declaration_span": {
+        "end": {
+          "column": 37,
+          "line": 1,
+          "offset": 36
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 36,
+          "line": 1,
+          "offset": 35
+        }
+      },
+      "id": "o0",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": "p",
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 58,
+          "line": 1,
+          "offset": 57
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 44,
+          "line": 1,
+          "offset": 43
+        }
+      },
+      "id": "o1",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": "control_sample",
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 60,
+          "line": 1,
+          "offset": 59
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 59,
+          "line": 1,
+          "offset": 58
+        }
+      },
+      "id": "o2",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": "x",
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 46,
+          "line": 2,
+          "offset": 106
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 7,
+          "line": 2,
+          "offset": 67
+        }
+      },
+      "id": "o3",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 42,
+          "line": 2,
+          "offset": 102
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 20,
+          "line": 2,
+          "offset": 80
+        }
+      },
+      "id": "o4",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 24,
+          "line": 2,
+          "offset": 84
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 20,
+          "line": 2,
+          "offset": 80
+        }
+      },
+      "id": "o5",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 41,
+          "line": 2,
+          "offset": 101
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 26,
+          "line": 2,
+          "offset": 86
+        }
+      },
+      "id": "o6",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 31,
+          "line": 2,
+          "offset": 91
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 26,
+          "line": 2,
+          "offset": 86
+        }
+      },
+      "id": "o7",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 41,
+          "line": 2,
+          "offset": 101
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 32,
+          "line": 2,
+          "offset": 92
+        }
+      },
+      "id": "o8",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 40,
+          "line": 2,
+          "offset": 100
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 36,
+          "line": 2,
+          "offset": 96
+        }
+      },
+      "id": "o9",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 72,
+          "line": 2,
+          "offset": 132
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 47,
+          "line": 2,
+          "offset": 107
+        }
+      },
+      "id": "o10",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    },
+    {
+      "declaration_span": {
+        "end": {
+          "column": 71,
+          "line": 2,
+          "offset": 131
+        },
+        "path": "/fixture/source.vams",
+        "start": {
+          "column": 55,
+          "line": 2,
+          "offset": 115
+        }
+      },
+      "id": "o11",
+      "instance_path": [
+        "top"
+      ],
+      "module_name": "top",
+      "original_symbol": null,
+      "override_span": null
+    }
+  ],
+  "symbols": [
+    {
+      "qualified": "top.p",
+      "symbol": "af_s0"
+    },
+    {
+      "qualified": "top.control_sample",
+      "symbol": "af_s1"
+    },
+    {
+      "qualified": "top.x",
+      "symbol": "af_s2"
+    }
+  ]
+}

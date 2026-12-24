@@ -1,0 +1,74 @@
+{
+  "storage": {
+    "schema_version": 1,
+    "capability": "circuit-scoped-save-none-v2",
+    "upstream_revision": "80d22fc802557f8068d83637be905e1536e1c2a4",
+    "source_archive_sha256": "bb906feedef965b08937d779c510d0db6a8a1cbcc28b3ea3e53db70ab520921d",
+    "patch_sha256": "903de3574860deb8f2b27a7466ac38931ffbd2cda08abec211022a1be5537b03",
+    "configure_args": [
+      "--prefix=/opt/amsforge/tools/ngspice-storage",
+      "--with-ngshared",
+      "--without-x",
+      "--with-readline=no",
+      "--enable-xspice",
+      "--enable-osdi",
+      "--enable-klu"
+    ]
+  },
+  "discontinuity": {
+    "schema_version": 1,
+    "capability": "external-discontinuity-v1",
+    "upstream_revision": "80d22fc802557f8068d83637be905e1536e1c2a4",
+    "source_archive_sha256": "bb906feedef965b08937d779c510d0db6a8a1cbcc28b3ea3e53db70ab520921d",
+    "storage_patch_sha256": "903de3574860deb8f2b27a7466ac38931ffbd2cda08abec211022a1be5537b03",
+    "discontinuity_patch_sha256": "93bdcae8b731ff40b2aedc20e6fd3f2c240e21aad549121944a1ad495b4030a3",
+    "configure_args": [
+      "--prefix=/opt/amsforge/tools/ngspice-storage",
+      "--with-ngshared",
+      "--without-x",
+      "--with-readline=no",
+      "--enable-xspice",
+      "--enable-osdi",
+      "--enable-klu"
+    ]
+  },
+  "crossing": {
+    "schema_version": 1,
+    "capability": "accepted-crossing-refinement-v1",
+    "upstream_revision": "80d22fc802557f8068d83637be905e1536e1c2a4",
+    "source_archive_sha256": "bb906feedef965b08937d779c510d0db6a8a1cbcc28b3ea3e53db70ab520921d",
+    "storage_patch_sha256": "903de3574860deb8f2b27a7466ac38931ffbd2cda08abec211022a1be5537b03",
+    "discontinuity_patch_sha256": "93bdcae8b731ff40b2aedc20e6fd3f2c240e21aad549121944a1ad495b4030a3",
+    "crossing_patch_sha256": "34b34bb1f0c0b0bcc70a8c6e33de07beda688739b490f1964ca2e505fe17fc83",
+    "configure_args": [
+      "--prefix=/opt/amsforge/tools/ngspice-storage",
+      "--with-ngshared",
+      "--without-x",
+      "--with-readline=no",
+      "--enable-xspice",
+      "--enable-osdi",
+      "--enable-klu"
+    ]
+  },
+  "source_cross": {
+    "schema_version": 1,
+    "capability": "source-cross-events-v1",
+    "upstream_revision": "80d22fc802557f8068d83637be905e1536e1c2a4",
+    "source_archive_sha256": "bb906feedef965b08937d779c510d0db6a8a1cbcc28b3ea3e53db70ab520921d",
+    "storage_patch_sha256": "903de3574860deb8f2b27a7466ac38931ffbd2cda08abec211022a1be5537b03",
+    "discontinuity_patch_sha256": "93bdcae8b731ff40b2aedc20e6fd3f2c240e21aad549121944a1ad495b4030a3",
+    "crossing_patch_sha256": "34b34bb1f0c0b0bcc70a8c6e33de07beda688739b490f1964ca2e505fe17fc83",
+    "configure_args": [
+      "--prefix=/opt/amsforge/tools/ngspice-storage",
+      "--with-ngshared",
+      "--without-x",
+      "--with-readline=no",
+      "--enable-xspice",
+      "--enable-osdi",
+      "--enable-klu"
+    ],
+    "source_cross_patch_sha256": "44897fcf5f00c1b0f0679aa2f824c488239d364e3aff715e0c995f69b1180187",
+    "lifecycle": "persistent-accepted-strict-side-v1"
+  },
+  "source_qualification": "0dc3f76cc3872715fc77189fb6465e3113c5110669afad8d806c1b2928b120be"
+}

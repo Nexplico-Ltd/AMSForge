@@ -1,0 +1,8 @@
+module bad_name(in, out);
+  input in;
+  output out;
+  electrical in, out;
+  analog begin
+    V(out) <+ gain * V(in);
+  end
+endmodule

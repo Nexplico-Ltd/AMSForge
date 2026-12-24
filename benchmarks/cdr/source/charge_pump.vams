@@ -1,0 +1,14 @@
+// Negative contribution injects current into the positive control node.
+module charge_pump(up_voltage, dn_voltage, control);
+  input up_voltage, dn_voltage;
+  inout control;
+  electrical up_voltage, dn_voltage, control;
+  parameter real icp=2e-5, threshold=0.9;
+  analog begin
+    if (V(up_voltage)>threshold && V(dn_voltage)<threshold)
+      I(control)<+-icp;
+    else if (V(dn_voltage)>threshold && V(up_voltage)<threshold)
+      I(control)<+icp;
+    else I(control)<+0.0;
+  end
+endmodule

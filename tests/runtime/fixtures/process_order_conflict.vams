@@ -1,0 +1,5 @@
+module process_order_conflict;
+  integer x, y;
+  initial x = 1;
+  initial y = x;
+endmodule

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "status": "frozen_before_dut_cdr",
+  "expected_source_sha256": "a2e8d95e7096d1fda21b97a4e00a06d1aa5afe6b0ebe48e0a49bd059854ea21b",
+  "timing": {
+    "ui_seconds": {"numerator": 1, "denominator": 1000000000},
+    "horizon_seconds": {"numerator": 4096, "denominator": 1000000000},
+    "window_bits": 128,
+    "steady_state_windows": 4,
+    "acquisition_persistence_windows": 4,
+    "pipeline_delay_bits": 0,
+    "minimum_postlock_bits": 512
+  },
+  "lock": {
+    "frequency_ppm": 1000.0,
+    "phase_peak_ui": 0.15
+  },
+  "phase": {
+    "pairing": "nearest_falling_edge",
+    "max_pairing_ui": 0.5
+  },
+  "solver": {
+    "reference_nominal_step_seconds": {"numerator": 10, "denominator": 1000000000000},
+    "reference_refinement_steps_seconds": [
+      {"numerator": 5, "denominator": 1000000000000},
+      {"numerator": 25, "denominator": 10000000000000}
+    ]
+  },
+  "event_time_tolerance_seconds": {"numerator": 0, "denominator": 1},
+  "comparison": {
+    "acquisition_seconds": 1.28e-7,
+    "steady_state_frequency_ppm": 100.0,
+    "phase_peak_seconds": 5e-11,
+    "phase_bias_seconds": 5e-11,
+    "control_volts": {"absolute": 0.001, "relative": 0.01},
+    "activity_pulses_per_window": 10,
+    "activity_seconds_per_window": 1e-9,
+    "recovered_bit_errors": 0
+  },
+  "engineering_limits": {
+    "acquisition_seconds": 1.28e-7,
+    "steady_state_frequency_ppm": 100.0,
+    "phase_peak_seconds": 5e-11,
+    "control_volts": 0.001,
+    "activity_pulses_per_window": 10,
+    "activity_seconds_per_window": 1e-9
+  },
+  "rationale": "Clean 1 Gb/s reference locks after the first 128-UI window. Acquisition comparison allows one reporting window. Independent 10/5/2.5 ps refinement changes are below 0.1 ppm, 20 fs, and 100 nV; comparison budgets exceed conservative uncertainty floors by at least 10x. Frequency and Vctrl engineering limits remain much tighter than the lock and voltage ranges. Zero postlock bit errors are exact."
+}

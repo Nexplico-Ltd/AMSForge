@@ -1,0 +1,9 @@
+module nba;
+  integer x, y;
+  initial begin
+    x = 0;
+    x <= 1;
+    y = x;
+    #0 y = x;
+  end
+endmodule

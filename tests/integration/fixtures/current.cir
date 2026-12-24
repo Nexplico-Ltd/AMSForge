@@ -1,0 +1,13 @@
+AMSForge M1.4 current fixture
+.control
+pre_osdi model.osdi
+op
+set wr_singlescale
+set wr_vecnames
+wrdata trace.dat v(in) v(out)
+.endc
+.model af_instance af_model
+Vin in 0 DC 1
+N1 in out af_instance
+Rload out 0 1k
+.end

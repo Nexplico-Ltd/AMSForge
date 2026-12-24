@@ -1,0 +1,9 @@
+Frozen analog CDR source execution
+.model af_instance af_model
+N1 data_voltage up_voltage dn_voltage control clock_voltage af_instance
+Vstimulus_bit data_voltage 0 dc 0 external
+Vup up_voltage 0 dc 0 external
+Vdn dn_voltage 0 dc 0 external
+.tran 1p 4.096u 0 1p
+pre_osdi model.osdi
+.end

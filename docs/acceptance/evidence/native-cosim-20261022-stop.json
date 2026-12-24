@@ -1,0 +1,150 @@
+{
+  "cp_pll_docker": {
+    "attempts": {
+      "cli-nominal-1": {
+        "acceptance_sha256": "317c80504ea8899b5a432ff9d1ebe84e75348920027b65a7cff5feaedb2410f4",
+        "cancelled": true,
+        "cleanup_verified": true,
+        "measurement_sha256": "ff41afadd348b1a2bab33a0d08498f160e2a5c59f958d3ab90e9263584cf3345",
+        "recorded_status": "failed"
+      },
+      "worker-nominal-1": {
+        "acceptance_sha256": "771480b81663df3e9e6674ea1e67446c023483d9d94a964e8b797657d47429af",
+        "cancelled": false,
+        "cleanup_verified": true,
+        "measurement_sha256": "ee3bbb9f68c7e30da9834dd39839a0aa62efb77468f0d726282cf543a2726f35",
+        "recorded_status": "accepted",
+        "resources": {
+          "container_peak_memory_bytes": 3317792768,
+          "container_peak_scope": "separate container cgroup; may include earlier work",
+          "peak_rss_bytes": 66060288,
+          "resource_samples": 31261,
+          "rss_limit_bytes": 536870912,
+          "scope": "native worker and descendants; excludes verifier and container overhead",
+          "wall_seconds": 359.30188087400165
+        }
+      },
+      "worker-nominal-2": {
+        "acceptance_sha256": "9fae478f4c3e87b0b6ca3b327e94898556616a5320075f2d75d80e7b371bc219",
+        "cancelled": false,
+        "cleanup_verified": true,
+        "measurement_sha256": "3bb29aee107b80da58fafb9ddf3942e97740a004ac6946d7dbb4fb393560fec3",
+        "recorded_status": "accepted",
+        "resources": {
+          "container_peak_memory_bytes": 8984952832,
+          "container_peak_scope": "separate container cgroup; may include earlier work",
+          "peak_rss_bytes": 64684032,
+          "resource_samples": 32290,
+          "rss_limit_bytes": 536870912,
+          "scope": "native worker and descendants; excludes verifier and container overhead",
+          "wall_seconds": 368.6773532949992
+        }
+      }
+    },
+    "context": {
+      "driver_sha256": "e7ce0f204d7613cf9a4c0518f8c01b13c35eaafc026083859723bfee8fa8e551",
+      "launcher": "docker",
+      "native_worker_sha256": "4c446848cbc10aec69a2dc953b8bdcc46b417903ab286a3da8c5b80b3b76ae6b",
+      "package_source_revision": "11380419db2b583a85f8d9cf9c6066eca722ec2c",
+      "parent_image_id": "sha256:e50f8001753741cd37533ac752d8885e76a64bc0ffcf4b445bddda9cfc2de8df",
+      "purpose": "physical-correctness-only",
+      "qualification_harness_revision": "15ce201",
+      "schema_version": "1.0"
+    },
+    "remaining": [
+      "CLI nominal repeat pair",
+      "2 ps worker and CLI refinement",
+      "repeat and refinement comparison",
+      "Podman profiles",
+      "Python-free installed-image profiles"
+    ],
+    "scope": "Native worker inside toolchain parent image; not Python-free installed-image CP-PLL qualification",
+    "stop_reason": "Owner requested stopping. The first CLI attempt records cancelled=true; do not classify it as an unexplained runtime failure."
+  },
+  "date": "2026-10-22",
+  "draft_branch": {
+    "commit": "7ab3f70",
+    "integrated_into_main": false,
+    "name": "native-cosim-matrix-20261022"
+  },
+  "invalid_rc_experiment": {
+    "missing_trials": 78,
+    "observed_trials": 174,
+    "performance_accepted": false,
+    "qualification_state": "invalid-protocol",
+    "rc_performance_passed": false,
+    "scheduled_trials": 252,
+    "semantics_revalidated": false
+  },
+  "purpose": "Stopped correctness checkpoint; not a complete portable evidence archive",
+  "qualification": {
+    "architecture_complete": false,
+    "correctness_qualified": false,
+    "mixed_default": "python",
+    "performance_accepted": false
+  },
+  "resume_kit": {
+    "complete_evidence_archive": false,
+    "path": "artifacts/native-cosim-handoff-20261022.tar.gz",
+    "sha256": "7d37818d889291d6f056e8b9281fa311cdf279bdc2327281d257edb9d3aebc2d"
+  },
+  "schema_version": "1.0",
+  "source_cross_cli": {
+    "cross_launcher": {
+      "recorded/cross-only": {
+        "maximum_cross_launcher_root_difference_seconds": 0.0,
+        "root_count": 4,
+        "state_and_assignments_equal": true
+      },
+      "recorded/feedback": {
+        "maximum_cross_launcher_root_difference_seconds": 0.0,
+        "root_count": 4,
+        "state_and_assignments_equal": true
+      },
+      "recorded/half-step": {
+        "maximum_cross_launcher_root_difference_seconds": 0.0,
+        "root_count": 4,
+        "state_and_assignments_equal": true
+      },
+      "unrecorded/cross-only": {
+        "maximum_cross_launcher_root_difference_seconds": 0.0,
+        "root_count": 4,
+        "state_and_assignments_equal": true
+      },
+      "unrecorded/feedback": {
+        "maximum_cross_launcher_root_difference_seconds": 0.0,
+        "root_count": 4,
+        "state_and_assignments_equal": true
+      },
+      "unrecorded/half-step": {
+        "maximum_cross_launcher_root_difference_seconds": 0.0,
+        "root_count": 4,
+        "state_and_assignments_equal": true
+      }
+    },
+    "launchers": {
+      "docker": {
+        "cases": 6,
+        "image_id": "sha256:e50f8001753741cd37533ac752d8885e76a64bc0ffcf4b445bddda9cfc2de8df",
+        "index": "artifacts/native-cosim-task15-runner/source-cross-native-full-docker/acceptance-index.json",
+        "index_sha256": "cc6170f724b99f55958c28ac50bdfff4daa71e03210a60dc2dd29d262df4cd34",
+        "indexed_files": 659
+      },
+      "podman": {
+        "cases": 6,
+        "image_id": "sha256:b4af767069dc7d6f5cf95153d34bb6542c91a27a8e57d907ab8c87f3c47c376c",
+        "index": "artifacts/native-cosim-task15-runner/source-cross-native-full-podman/acceptance-index.json",
+        "index_sha256": "47a2005c82ead7c86c37de2f487dee7d7ccfeda4e7def09105130946810d3341",
+        "indexed_files": 659
+      }
+    },
+    "limitations": [
+      "No ordinary performance qualification",
+      "Expanded Python-free installed-worker matrix remains pending"
+    ],
+    "package_source_revision": "11380419db2b583a85f8d9cf9c6066eca722ec2c",
+    "performance_accepted": false,
+    "schema_version": "1.0",
+    "status": "qualified-for-existing-cli-profiles"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "scenarios": [
+    {
+      "id": "event-smoke",
+      "family": "event",
+      "horizon": 100,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "mixed-smoke",
+      "family": "mixed",
+      "horizon": 2000000,
+      "delay": 10000,
+      "probes": 1
+    }
+  ],
+  "warmups": 0,
+  "repetitions": 1
+}

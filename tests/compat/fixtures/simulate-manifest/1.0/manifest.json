@@ -1,0 +1,13 @@
+{
+  "amsforge_version": "0.4.0",
+  "base_image": "unavailable: host execution",
+  "image_digest": "unavailable: host execution",
+  "ngspice": "ngspice-44.2",
+  "openvaf": "OpenVAF 23.5.0",
+  "project_revision": "unavailable: host execution",
+  "runtime_profile": "unavailable: host execution",
+  "schema_version": "1.0",
+  "source_sha256": "5dbdb74e8bd1fa11feabfbfc539133f189b558bed71b6f5b265072ff671cd319",
+  "status": "completed",
+  "testbench_sha256": "5f9d7d9b51a97b772ebba3eccd7a003c30702182a659d69b9af3e176d8fb6292"
+}

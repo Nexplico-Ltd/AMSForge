@@ -1,0 +1,79 @@
+{
+  "block_acceptance_revision": "8a2e06c8b8ae652df091a2458aa9a990e2b1335c",
+  "files": [
+    {
+      "adaptations": [
+        "Select the electrical-threshold pure analog branch with vth=1.0 V.",
+        "Replace procedural current temporaries with conditional contributions.",
+        "Remove delay, smoothing, noise, and the unused vdd parameter; no voltage clamp is added."
+      ],
+      "adapted_path": "adapted/cp.vams",
+      "adapted_sha256": "afb5246f2b1c2ad58bbcd041433a11ef91f12e379d023e86d589d9354f9f09be",
+      "local_path": "upstream/cp.vams",
+      "sha256": "ed2a7530062ce62a028a20622486669653e7d8936362f68bac032f494c056cbe",
+      "upstream_path": "src/cp.vams"
+    },
+    {
+      "adaptations": [
+        "Select scalar rising-edge counting with positive-even N validation.",
+        "Initialize state in declaration metadata; capture output toggles with 50 ps transport delay."
+      ],
+      "adapted_path": "adapted/divider.vams",
+      "adapted_sha256": "ec291fa0814cffa21a2e21960b44ab6cc3a47003bd046f41d1e585b0306eadde",
+      "local_path": "upstream/divider.vams",
+      "sha256": "53160f6d2a171ce007aa68861bc65695a4f1acae903ede1d3af96af0a6d9dce5",
+      "upstream_path": "src/divider.vams"
+    },
+    {
+      "adaptations": [
+        "Mark both electrical state ports inout.",
+        "Normalize SI literals and omit unused r3/c3 parameters; preserve all equation signs."
+      ],
+      "adapted_path": "adapted/lpf.vams",
+      "adapted_sha256": "8c99ebd0c8316851bf00cf0efc626d5bf8360fbbd737ef7c767b7125ed5f45b7",
+      "local_path": "upstream/lpf.vams",
+      "sha256": "468897a01c54d22ef517b88ced2e11dd76b82a14086b70f2e6158933feec78d1",
+      "upstream_path": "src/lpf.vams"
+    },
+    {
+      "adaptations": [
+        "Replace electrical crossings with scalar change triggers and rising-edge history.",
+        "Capture reset at both raw flags plus 300 ps; schedule outputs with 80 ps transport delay.",
+        "Use declaration baselines and one state owner; remove transition smoothing and noise."
+      ],
+      "adapted_path": "adapted/pfd.vams",
+      "adapted_sha256": "f40b2db412eacbb6ece780bcbd627a15b8708d4bbfcf5fff4a8d976b70240e9c",
+      "local_path": "upstream/pfd.vams",
+      "sha256": "a47ddcaa6d269545bfe7b21aead2f180e879cb1fdb313cda404afbd002ffcbc2",
+      "upstream_path": "src/pfd.vams"
+    },
+    {
+      "adaptations": [
+        "Compose verified scalar event and electrical analog children through named bindings.",
+        "Preserve VCO control at cp_out, not the auxiliary LPF node.",
+        "Use explicit ideal UP/DN voltage bridges and a private held real sample; replace upstream stimulus with an ideal 50 MHz reference."
+      ],
+      "adapted_path": "adapted/pll_top.vams",
+      "adapted_sha256": "635217a20e23a77303499e5b4cf9275535c619731be08d4aa768b9caa7b9fd54",
+      "local_path": "upstream/pll_top.vams",
+      "sha256": "5bd4866aa2ac41fdba1a1ee13c6232f73ced152fd26b8bd2d8e7ba5a7df094df",
+      "upstream_path": "src/pll_top.vams"
+    },
+    {
+      "adaptations": [
+        "Expose one binary clock and a private bridge-owned sampled real control.",
+        "Hold a clamped control sample each half-cycle; ceil the period to 1 fs ticks.",
+        "Remove continuous phase integration, startup pulse, complementary output, and all noise."
+      ],
+      "adapted_path": "adapted/vco.vams",
+      "adapted_sha256": "904d82ec43e36da5af61f9f82185b50a1f3fd26203266afadd966282541fb31a",
+      "local_path": "upstream/vco.vams",
+      "sha256": "5b64acd1c624b62979c7ba34b1dfbe12927711808301ac48d0be688f3079ef81",
+      "upstream_path": "src/vco.vams"
+    }
+  ],
+  "license_evidence": "MIT as stated in the retained upstream README; no standalone license file at this revision.",
+  "repository": "https://github.com/aporiachip/cp-pll-verilogams",
+  "revision": "a6a1ea1c7dc2c300beb2b3e82d984122123a9c65",
+  "status": "adapted_blocks_accepted_closed_loop_pending_physical_acceptance"
+}

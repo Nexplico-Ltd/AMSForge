@@ -1,0 +1,15 @@
+AMSForge derivative capacitor-rc probe
+.model af_instance af_model
+Vstim drive 0 PULSE(0 1 1u 1p 1p 10u 20u)
+Rseries drive p 1k
+N1 p 0 af_instance
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9 method=trap
+.control
+pre_osdi model.osdi
+set wr_singlescale
+set numdgt=15
+tran 1n 8u 0 1n
+wrdata trace.dat v(p)
+quit
+.endc
+.end

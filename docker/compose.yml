@@ -1,0 +1,19 @@
+services:
+  amsforge-ci:
+    image: amsforge-ci
+    build:
+      context: ${AMSFORGE_BUILD_CONTEXT:?Set AMSFORGE_BUILD_CONTEXT to the clean exported context}
+      dockerfile: docker/Dockerfile.ci
+      args:
+        AMSFORGE_TOOLCHAIN_IMAGE: ${AMSFORGE_TOOLCHAIN_IMAGE:?Build the common native runtime and supply its input-keyed tag}
+        AMSFORGE_REVISION: ${AMSFORGE_REVISION:?Set AMSFORGE_REVISION}
+        AMSFORGE_SOURCE_DIRTY_STATE: clean
+    user: "${AMSFORGE_UID:?Set AMSFORGE_UID}:${AMSFORGE_GID:?Set AMSFORGE_GID}"
+    read_only: true
+    environment:
+      AMSFORGE_RUNTIME_PROFILE: amsforge-ci
+    working_dir: /workspace
+    volumes:
+      - ${AMSFORGE_BUILD_CONTEXT:?Set AMSFORGE_BUILD_CONTEXT to the clean exported context}:/workspace:ro
+      - ${AMSFORGE_ARTIFACTS:-../artifacts}:/artifacts
+    command: ["env"]

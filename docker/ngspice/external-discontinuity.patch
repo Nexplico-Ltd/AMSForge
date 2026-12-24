@@ -1,0 +1,112 @@
+--- a/src/include/ngspice/cktdefs.h
++++ b/src/include/ngspice/cktdefs.h
+@@ -92,6 +92,8 @@
+ #define CKTstate5 CKTstates[5]
+ #define CKTstate6 CKTstates[6]
+ #define CKTstate7 CKTstates[7]
++    int CKTexternalPaused;      /* Accepted transient pause readiness. */
++    int CKTexternalPending;     /* External-input discontinuity on next resume. */
+     double CKTtime;             /* Current transient simulation time */
+     double CKTdelta;            /* next time step in transient simulation */
+     double CKTdeltaOld[7];      /* Memory for the 7 most recent CKTdelta */
+--- a/src/include/ngspice/sharedspice.h
++++ b/src/include/ngspice/sharedspice.h
+@@ -451,6 +451,10 @@
+ IMPEXP
+ NG_BOOL ngSpice_SetBkpt(double time);
+ 
++/* Request state-preserving first-order startup after a paused input change. */
++IMPEXP
++NG_BOOL ngSpice_NotifyExternalDiscontinuity(void);
++
+ /* Set variable no_spinit, if reading 'spinit' is not wanted. */
+ IMPEXP
+ int ngSpice_nospinit(void);
+--- a/src/sharedspice.c
++++ b/src/sharedspice.c
+@@ -1317,6 +1317,22 @@
+ }
+ 
+ 
++/* Mark a changed external excitation without altering accepted state. */
++IMPEXP
++NG_BOOL ngSpice_NotifyExternalDiscontinuity(void)
++{
++    CKTcircuit *ckt;
++    if (ngSpice_running() || !ft_curckt || !ft_curckt->ci_ckt)
++        return(FALSE);
++    ckt = ft_curckt->ci_ckt;
++    if (!ckt->CKTexternalPaused || !(ckt->CKTcurrentAnalysis & DOING_TRAN) ||
++        !isfinite(ckt->CKTtime) || ckt->CKTtime <= 0.0 ||
++        ckt->CKTtime >= ckt->CKTfinalTime || !ckt->CKTstate0 || !ckt->CKTstate1)
++        return(FALSE);
++    ckt->CKTexternalPending = 1;
++    return(TRUE);
++}
++
+ static double *bkpttmp = NULL;
+ static int bkpttmpsize = 0;
+ 
+--- a/src/spicelib/analysis/dctran.c
++++ b/src/spicelib/analysis/dctran.c
+@@ -130,7 +130,9 @@
+ #if defined CLUSTER || defined SHARED_MODULE
+     int redostep;
+ #endif
++    ckt->CKTexternalPaused = 0;
+     if(restart || ckt->CKTtime == 0) {
++        ckt->CKTexternalPending = 0;
+         delta=MIN(ckt->CKTfinalTime/100,ckt->CKTstep)/10;
+ 
+ #ifdef STEPDEBUG
+@@ -522,6 +524,7 @@
+     if(SPfrontEnd->IFpauseTest()) {
+         /* user requested pause... */
+         UPDATE_STATS(DOING_TRAN);
++        ckt->CKTexternalPaused = 1;
+         return(E_PAUSE);
+     }
+ resume:
+@@ -553,6 +556,26 @@
+ /* gtri - end   - wbk - Cut integration order if first timepoint after breakpoint */
+ 
+ #endif
++
++    if (ckt->CKTexternalPending) {
++        int at_break = AlmostEqualUlps(ckt->CKTtime, ckt->CKTbreaks[0], 100) ||
++            ckt->CKTbreaks[0] - ckt->CKTtime <= ckt->CKTdelmin;
++#ifdef XSPICE
++        at_break = at_break ||
++            AlmostEqualUlps(ckt->CKTtime, g_mif_info.breakpoint.last, 100);
++#endif
++        ckt->CKTexternalPending = 0;
++        if (!at_break) {
++            double proposed = ckt->CKTdelta;
++            if (!isfinite(proposed) || proposed <= 0.0 ||
++                !isfinite(ckt->CKTdelmin) || ckt->CKTdelmin < 0.0)
++                return(E_TIMESTEP);
++            ckt->CKTorder = 1;
++            ckt->CKTdelta = MIN(proposed, MAX(.1 * proposed, 2 * ckt->CKTdelmin));
++            if (!isfinite(ckt->CKTdelta) || ckt->CKTdelta <= 0.0)
++                return(E_TIMESTEP);
++        }
++    }
+ 
+   /* are we at a breakpoint, or indistinguishably close? */
+     /* if ((ckt->CKTtime == ckt->CKTbreaks[0]) || (ckt->CKTbreaks[0] - */
+--- a/src/spicelib/devices/cktinit.c
++++ b/src/spicelib/devices/cktinit.c
+@@ -27,9 +27,13 @@
+ {
+     int i;
+     CKTcircuit *sckt = TMALLOC(CKTcircuit, 1);
++
+     *ckt = sckt;
+     if (sckt == NULL)
+         return(E_NOMEM);
++
++    sckt->CKTexternalPaused = 0;
++    sckt->CKTexternalPending = 0;
+ 
+     /* dynamically allocate the array of model lists */
+     sckt->CKThead = TMALLOC(GENmodel *, DEVmaxnum);

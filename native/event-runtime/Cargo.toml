@@ -1,0 +1,29 @@
+[package]
+name = "amsforge-rust-runtime"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+exclude = ["PKG-INFO"]
+
+[lib]
+name = "amsforge_rust_runtime"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["python"]
+python = ["dep:pyo3"]
+extension-module = ["python", "pyo3/extension-module"]
+# Benchmark-only helpers; never enabled in a built wheel.
+bench = []
+
+[dependencies]
+pyo3 = { version = "=0.23.5", features = ["num-bigint"], optional = true }
+num-bigint = "=0.4.6"
+num-traits = "=0.2.19"
+serde = { version = "=1.0.217", features = ["derive"] }
+serde_json = "=1.0.138"
+
+[[example]]
+name = "floor"
+required-features = ["bench"]

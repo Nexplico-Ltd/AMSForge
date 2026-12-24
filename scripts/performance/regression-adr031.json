@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "scenarios": [
+    {
+      "id": "event-center",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "event-delay-100",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 100,
+      "probes": 1
+    },
+    {
+      "id": "event-compat-computed",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "mixed-center",
+      "family": "mixed",
+      "horizon": 4000000,
+      "delay": 10000,
+      "probes": 1
+    },
+    {
+      "id": "mixed-probes-0",
+      "family": "mixed",
+      "horizon": 4000000,
+      "delay": 10000,
+      "probes": 0
+    },
+    {
+      "id": "mixed-horizon-2000000",
+      "family": "mixed",
+      "horizon": 2000000,
+      "delay": 10000,
+      "probes": 1
+    }
+  ],
+  "timeout_seconds": 300,
+  "repetitions": 15
+}

@@ -1,0 +1,9 @@
+// C*dV/dt = I_pump - V/R at the shared control node.
+module loop_filter(control);
+  inout control;
+  electrical control;
+  parameter real r=100000.0, c=1e-12;
+  analog begin
+    I(control)<+V(control)/r + c*ddt(V(control));
+  end
+endmodule

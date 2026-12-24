@@ -1,0 +1,14 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+module feedback(stimulus, out);
+  inout stimulus;
+  output out;
+  electrical stimulus, out;
+  parameter real conductance = 0.001;
+  integer sense;
+  integer reacted;
+  analog begin
+    I(stimulus, out) <+ conductance * V(stimulus, out);
+  end
+  always @(posedge sense) reacted = 1;
+endmodule

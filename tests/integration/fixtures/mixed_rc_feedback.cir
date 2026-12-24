@@ -1,0 +1,10 @@
+AMSForge source-driven RC feedback acceptance
+pre_osdi model.osdi
+.model af_instance af_model
+N1 stimulus out af_instance
+Vstim stimulus 0 dc 0 pulse(0 2.0 0 1u 1u 10m 20m)
+Vdrive drive 0 dc 0 external
+Rdrive drive out 1k
+C1 out 0 1u ic=0
+.tran 10u 4m 0 10u
+.end

@@ -1,0 +1,39 @@
+FROM docker.io/hpretl/iic-osic-tools:2025.01@sha256:cae99f40aa3c60354db4898950301dbc2b6f88aad439eaedb141c3ca67886d50
+
+ARG AMSFORGE_REVISION="unresolved: no source revision supplied"
+ARG AMSFORGE_SOURCE_DIRTY_STATE="unresolved: build input state not supplied"
+
+ENV AMSFORGE_HOME=/opt/amsforge \
+    AMSFORGE_WORKSPACE=/workspace \
+    AMSFORGE_ARTIFACTS=/artifacts \
+    AMSFORGE_RUNTIME_PROFILE=amsforge-dev \
+    AMSFORGE_BASE_IMAGE=docker.io/hpretl/iic-osic-tools:2025.01 \
+    AMSFORGE_BASE_IMAGE_DIGEST=sha256:cae99f40aa3c60354db4898950301dbc2b6f88aad439eaedb141c3ca67886d50 \
+    AMSFORGE_REVISION=${AMSFORGE_REVISION} \
+    AMSFORGE_SOURCE_DIRTY_STATE=${AMSFORGE_SOURCE_DIRTY_STATE} \
+    PATH=/foss/tools/bin:/foss/tools/sak:/foss/tools/ngspice/bin:/foss/tools/openvaf/bin:${PATH} \
+    AMSFORGE_NGSPICE_SHARED_LIBRARY=/opt/amsforge/tools/ngspice-storage/lib/libngspice.so \
+    LD_LIBRARY_PATH=/opt/amsforge/tools/ngspice-storage/lib:/foss/tools/ngspice/lib
+
+USER root
+RUN mkdir -p "${AMSFORGE_HOME}" "${AMSFORGE_WORKSPACE}" "${AMSFORGE_ARTIFACTS}" \
+    && chown -R 1000:1000 "${AMSFORGE_HOME}" "${AMSFORGE_WORKSPACE}" "${AMSFORGE_ARTIFACTS}"
+
+COPY docker/ngspice /tmp/amsforge-ngspice-build
+RUN /tmp/amsforge-ngspice-build/build.sh /opt/amsforge/tools/ngspice-storage \
+    && rm -rf /tmp/amsforge-ngspice-build
+
+ENV OMP_NUM_THREADS=1
+
+COPY --chown=1000:1000 . ${AMSFORGE_HOME}/source
+RUN python3 -m venv "${AMSFORGE_HOME}/venv" \
+    && "${AMSFORGE_HOME}/venv/bin/python" -m pip install --no-cache-dir -r "${AMSFORGE_HOME}/source/requirements.lock" \
+    && "${AMSFORGE_HOME}/venv/bin/python" -m pip install --no-cache-dir "${AMSFORGE_HOME}/source" --no-deps --no-build-isolation
+RUN python3 "${AMSFORGE_HOME}/source/docker/context-digest.py" "${AMSFORGE_HOME}/source" > "${AMSFORGE_HOME}/context.sha256"
+COPY --chmod=0755 docker/amsforge-entrypoint.sh /usr/local/bin/amsforge
+
+USER 1000:1000
+WORKDIR ${AMSFORGE_WORKSPACE}
+
+ENTRYPOINT ["amsforge"]
+CMD ["--help"]

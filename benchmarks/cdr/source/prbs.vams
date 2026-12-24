@@ -1,0 +1,10 @@
+// PRBS7: output bit 0, shift right, insert old bit 0 XOR old bit 1 at bit 6.
+module prbs(bit_out);
+  output integer bit_out=0;
+  integer state=1;
+  always begin
+    bit_out=state & 1;
+    state=(state >> 1) | (((state ^ (state >> 1)) & 1) << 6);
+    #1000000;
+  end
+endmodule

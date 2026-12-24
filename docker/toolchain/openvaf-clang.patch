@@ -1,0 +1,11 @@
+--- a/openvaf/target/build.rs
++++ b/openvaf/target/build.rs
+@@ -36,7 +36,7 @@
+     let ucrt_obj = out_dir.join(format!("ucrt_{arch}.obj"));
+     cmd!(
+         sh,
+-        "clang-cl /c /Zl /GS- /clang:--target={target}-pc-windows-msvc /clang:-o{ucrt_obj} {ucrt_src}"
++        "clang -c -fno-autolink -fno-stack-protector --target={target}-pc-windows-msvc -o{ucrt_obj} {ucrt_src}"
+     )
+     .run()
+     .expect("ucrt compilation succeeds");

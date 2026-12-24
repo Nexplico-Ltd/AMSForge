@@ -1,0 +1,4 @@
+module top;
+{{declarations}}
+integer n=0; always begin n=1-n; x0 <= #(13) n; #10; end
+endmodule

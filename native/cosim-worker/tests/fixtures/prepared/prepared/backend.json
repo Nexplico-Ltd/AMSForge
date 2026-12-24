@@ -1,0 +1,1 @@
+{"a2d":[],"capacitor_state_nodes":["out"],"cross":[],"d2a":[],"library_path":null,"max_step_seconds":["1","186a0"],"model_input_nodes":[],"model_output_nodes":[],"sampled_real":[{"channel":"control","node":"out"}],"solver_precision":null,"wall_timeout_seconds":{"$real":"403e000000000000"}}

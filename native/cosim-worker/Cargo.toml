@@ -1,0 +1,21 @@
+[package]
+name = "amsforge-cosim-worker"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+build = "build.rs"
+
+[dependencies]
+amsforge-rust-runtime = { path = "../event-runtime", default-features = false }
+num-bigint = "=0.4.6"
+num-traits = "=0.2.19"
+serde = { version = "=1.0.217", features = ["derive"] }
+serde_json = { version = "=1.0.138", features = ["raw_value"] }
+sha2 = "=0.10.9"
+libc = "=0.2.190"
+flate2 = { version = "=1.1.10", default-features = false, features = ["zlib"] }
+
+[build-dependencies]
+sha2 = "=0.10.9"
+serde_json = { version = "=1.0.138", features = ["raw_value"] }

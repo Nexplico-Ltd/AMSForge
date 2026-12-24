@@ -1,0 +1,75 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.venv/
+venv/
+env/
+ENV/
+
+# Packaging and build outputs
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# AMSForge generated outputs
+out/
+build-artifacts/
+artifacts/
+runs/
+results/
+reports/
+*.raw
+*.cir
+*.vams.bak
+*.log
+
+# Local container and environment configuration
+.env
+.env.*
+!.env.example
+.docker/
+.devcontainer/local/
+
+# Editor and operating-system files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Local agent/tool state
+.claude/
+.codex/
+.copilot/
+.gemini/
+.sesshu/
+.superpowers/
+.worktrees/
+docs/superpowers/
+
+# Optional Rust event runtime build products.
+native/event-runtime/target/
+native/event-runtime/dist/
+native/cosim-worker/target/
+
+# Immutable prepared-bundle test assets are source fixtures.
+!native/cosim-worker/tests/fixtures/prepared/artifacts/
+!native/cosim-worker/tests/fixtures/prepared/artifacts/**
+
+# graphify knowledge-graph output (generated).
+graphify-out/
+
+# nix shell state (Rust runtime/worker builds)
+.nix-state/

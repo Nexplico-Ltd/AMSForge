@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "warmups": 1,
+  "repetitions": 15,
+  "sample_interval_seconds": 0.01,
+  "timeout_seconds": 300,
+  "scenarios": [
+    {
+      "id": "event-compat-computed",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "event-compat-captured",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "event-compat-triggers",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 1
+    },
+    {
+      "id": "event-compat-ownership",
+      "family": "event",
+      "horizon": 20000,
+      "delay": 10,
+      "probes": 1
+    }
+  ]
+}

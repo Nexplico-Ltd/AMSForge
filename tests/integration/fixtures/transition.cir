@@ -1,0 +1,13 @@
+AMSForge M1.4 transition fixture
+.control
+pre_osdi model.osdi
+tran 1e-10 5e-9
+set wr_singlescale
+set wr_vecnames
+wrdata trace.dat v(in) v(out)
+.endc
+.model af_instance af_model
+Vin in 0 PULSE(0 1 1e-9 1e-10 1e-10 3e-9 8e-9)
+N1 in out af_instance
+Rload out 0 1k
+.end

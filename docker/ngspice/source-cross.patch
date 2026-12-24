@@ -1,0 +1,147 @@
+--- a/src/include/ngspice/cktdefs.h
++++ b/src/include/ngspice/cktdefs.h
+@@ -67,6 +67,8 @@
+ typedef struct {
+     int node;
+     int direction;
++    int source_mode;
++    int accepted_side;
+     double threshold;
+     double resolution;
+     double accepted_value;
+--- a/src/include/ngspice/sharedspice.h
++++ b/src/include/ngspice/sharedspice.h
+@@ -462,6 +462,13 @@
+ NG_BOOL ngSpice_AddCrossing(const char *node, double threshold,
+                           int direction, double resolution);
+ 
++/* Persistent source-language monitors retain the last accepted strict side. */
++IMPEXP
++NG_BOOL ngSpice_ClearSourceCrossings(void);
++IMPEXP
++NG_BOOL ngSpice_AddSourceCrossing(const char *node, double threshold,
++                                int direction, double resolution);
++
+ /* Set variable no_spinit, if reading 'spinit' is not wanted. */
+ IMPEXP
+ int ngSpice_nospinit(void);
+--- a/src/sharedspice.c
++++ b/src/sharedspice.c
+@@ -1355,7 +1355,11 @@
+     CKTcircuit *ckt = crossing_paused_circuit();
+     if (!ckt)
+         return FALSE;
+-    ckt->CKTcrossingCount = 0;
++    int read, write = 0;
++    for (read = 0; read < ckt->CKTcrossingCount; read++)
++        if (ckt->CKTcrossings[read].source_mode)
++            ckt->CKTcrossings[write++] = ckt->CKTcrossings[read];
++    ckt->CKTcrossingCount = write;
+     ckt->CKTcrossingSaveDelta = 0.0;
+     return TRUE;
+ }
+@@ -1382,6 +1386,56 @@
+     if (!isfinite(value) || (direction == 1 ? value >= threshold : value < threshold))
+         return FALSE;
+     monitor = &ckt->CKTcrossings[ckt->CKTcrossingCount++];
++    monitor->source_mode = 0;
++    monitor->accepted_side = 0;
++    monitor->node = node->number;
++    monitor->direction = direction;
++    monitor->threshold = threshold;
++    monitor->resolution = resolution;
++    monitor->accepted_value = value;
++    monitor->accepted_time = ckt->CKTtime;
++    return TRUE;
++}
++
++IMPEXP
++NG_BOOL ngSpice_ClearSourceCrossings(void)
++{
++    CKTcircuit *ckt = crossing_paused_circuit();
++    int read, write = 0;
++    if (!ckt)
++        return FALSE;
++    for (read = 0; read < ckt->CKTcrossingCount; read++)
++        if (!ckt->CKTcrossings[read].source_mode)
++            ckt->CKTcrossings[write++] = ckt->CKTcrossings[read];
++    ckt->CKTcrossingCount = write;
++    ckt->CKTcrossingSaveDelta = 0.0;
++    return TRUE;
++}
++
++IMPEXP
++NG_BOOL ngSpice_AddSourceCrossing(const char *name, double threshold,
++                                int direction, double resolution)
++{
++    CKTcircuit *ckt = crossing_paused_circuit();
++    CKTnode *node;
++    CKTcrossing *monitor;
++    double value;
++    if (!ckt || !name || !*name || !isfinite(threshold) ||
++        !isfinite(resolution) || resolution <= 0.0 ||
++        direction < -1 || direction > 1 ||
++        ckt->CKTcrossingCount >= CKT_MAX_CROSSINGS)
++        return FALSE;
++    for (node = ckt->CKTnodes; node; node = node->next)
++        if (cieq(node->name, name))
++            break;
++    if (!node || node->number <= 0 || node->type != SP_VOLTAGE)
++        return FALSE;
++    value = ckt->CKTrhsOld[node->number];
++    if (!isfinite(value))
++        return FALSE;
++    monitor = &ckt->CKTcrossings[ckt->CKTcrossingCount++];
++    monitor->source_mode = 1;
++    monitor->accepted_side = value > threshold ? 1 : value < threshold ? -1 : 0;
+     monitor->node = node->number;
+     monitor->direction = direction;
+     monitor->threshold = threshold;
+--- a/src/spicelib/analysis/dctran.c
++++ b/src/spicelib/analysis/dctran.c
+@@ -433,9 +433,12 @@
+         for (i = 0; i < ckt->CKTcrossingCount; i++) {
+             CKTcrossing *monitor = &ckt->CKTcrossings[i];
+             double value = ckt->CKTrhsOld[monitor->node];
+-            int crossed = monitor->direction == 1 ?
+-                monitor->accepted_value < monitor->threshold && value >= monitor->threshold :
+-                monitor->accepted_value >= monitor->threshold && value < monitor->threshold;
++            int crossed = monitor->source_mode ?
++                ((monitor->accepted_side < 0 && value > monitor->threshold && monitor->direction >= 0) ||
++                 (monitor->accepted_side > 0 && value < monitor->threshold && monitor->direction <= 0)) :
++                (monitor->direction == 1 ?
++                 monitor->accepted_value < monitor->threshold && value >= monitor->threshold :
++                 monitor->accepted_value >= monitor->threshold && value < monitor->threshold);
+             if (crossed) {
+                 ckt->CKTdelta = MAX(ckt->CKTdelta,
+                     MIN(ckt->CKTcrossingSaveDelta, ckt->CKTmaxStep));
+@@ -446,6 +449,13 @@
+     }
+     for (i = 0; i < ckt->CKTcrossingCount; i++) {
+         CKTcrossing *monitor = &ckt->CKTcrossings[i];
++        if (monitor->source_mode) {
++            double value = ckt->CKTrhsOld[monitor->node];
++            if (value > monitor->threshold)
++                monitor->accepted_side = 1;
++            else if (value < monitor->threshold)
++                monitor->accepted_side = -1;
++        }
+         monitor->accepted_value = ckt->CKTrhsOld[monitor->node];
+         monitor->accepted_time = ckt->CKTtime;
+     }
+@@ -862,9 +872,12 @@
+                 int crossed;
+                 if (!isfinite(value) || !isfinite(width) || width < 0.0)
+                     return E_TIMESTEP;
+-                crossed = monitor->direction == 1 ?
+-                    monitor->accepted_value < monitor->threshold && value >= monitor->threshold :
+-                    monitor->accepted_value >= monitor->threshold && value < monitor->threshold;
++                crossed = monitor->source_mode ?
++                    ((monitor->accepted_side < 0 && value > monitor->threshold && monitor->direction >= 0) ||
++                     (monitor->accepted_side > 0 && value < monitor->threshold && monitor->direction <= 0)) :
++                    (monitor->direction == 1 ?
++                     monitor->accepted_value < monitor->threshold && value >= monitor->threshold :
++                     monitor->accepted_value >= monitor->threshold && value < monitor->threshold);
+                 if (crossed && width > monitor->resolution)
+                     refine = 1;
+             }

@@ -1,0 +1,16 @@
+// RC feedback with independent deterministic scalar event activity.
+module top(stimulus, out);
+inout stimulus, out;
+electrical stimulus, out;
+integer sense;
+${declarations}
+analog begin
+  I(stimulus, out) <+ 0.001 * V(stimulus, out);
+  I(out) <+ 1e-6 * ddt(V(out));
+end
+always begin
+${assignments}
+  #0;
+  #${delay};
+end
+endmodule

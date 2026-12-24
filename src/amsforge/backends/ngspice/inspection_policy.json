@@ -1,0 +1,145 @@
+{
+  "apis": [
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_Init",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_Init_Sync",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_Command",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_Circ",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_running",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_SetBkpt",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_NotifyExternalDiscontinuity",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_ClearCrossings",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_AddCrossing",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_ClearSourceCrossings",
+      "required": true
+    },
+    {
+      "consumer": "production-ngspice",
+      "level": "symbol-presence",
+      "name": "ngSpice_AddSourceCrossing",
+      "required": true
+    },
+    {
+      "consumer": "native-inspection",
+      "level": "symbol-presence",
+      "name": "ngGet_Evt_NodeInfo",
+      "required": true
+    },
+    {
+      "consumer": "historical-observation",
+      "level": "symbol-presence",
+      "name": "ngSpice_Init_Evt",
+      "required": false
+    },
+    {
+      "consumer": "historical-observation",
+      "level": "symbol-presence",
+      "name": "ngSpice_AllEvtNodes",
+      "required": false
+    },
+    {
+      "consumer": "historical-observation",
+      "level": "symbol-presence",
+      "name": "ngSpice_Raw_Evt",
+      "required": false
+    },
+    {
+      "consumer": "historical-observation",
+      "level": "symbol-presence",
+      "name": "ngSpice_Decode_Evt",
+      "required": false
+    }
+  ],
+  "build": {
+    "capability": "circuit-scoped-save-none-v2",
+    "cflags": "-O2 -g0",
+    "configure_args": [
+      "--prefix=/opt/amsforge/tools/ngspice-storage",
+      "--with-ngshared",
+      "--without-x",
+      "--with-readline=no",
+      "--enable-xspice",
+      "--enable-osdi",
+      "--enable-klu"
+    ],
+    "crossing_patch_sha256": "34b34bb1f0c0b0bcc70a8c6e33de07beda688739b490f1964ca2e505fe17fc83",
+    "discontinuity_patch_sha256": "93bdcae8b731ff40b2aedc20e6fd3f2c240e21aad549121944a1ad495b4030a3",
+    "patch_sha256": "903de3574860deb8f2b27a7466ac38931ffbd2cda08abec211022a1be5537b03",
+    "schema_version": 1,
+    "source_archive_sha256": "bb906feedef965b08937d779c510d0db6a8a1cbcc28b3ea3e53db70ab520921d",
+    "source_cross_patch_sha256": "44897fcf5f00c1b0f0679aa2f824c488239d364e3aff715e0c995f69b1180187",
+    "source_url": "https://codeload.github.com/imr/ngspice/tar.gz/80d22fc802557f8068d83637be905e1536e1c2a4",
+    "upstream_revision": "80d22fc802557f8068d83637be905e1536e1c2a4"
+  },
+  "limits": {
+    "log_bytes": 1048576,
+    "observations": 100000,
+    "report_bytes": 8388608,
+    "result_bytes": 8388608
+  },
+  "models": [
+    "analog.cm",
+    "digital.cm",
+    "spice2poly.cm",
+    "table.cm",
+    "xtradev.cm",
+    "xtraevt.cm"
+  ],
+  "probes": [
+    "api",
+    "adc",
+    "dac",
+    "dff",
+    "lifecycle",
+    "osdi-composition",
+    "adc-repeat"
+  ],
+  "schema_version": "1.0"
+}

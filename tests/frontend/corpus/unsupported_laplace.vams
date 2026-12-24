@@ -1,0 +1,10 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+module unsupported_filter(in, out);
+  input in;
+  output out;
+  electrical in, out;
+  analog begin
+    V(out) <+ laplace_nd(V(in), {1.0}, {1.0, 1.0});
+  end
+endmodule

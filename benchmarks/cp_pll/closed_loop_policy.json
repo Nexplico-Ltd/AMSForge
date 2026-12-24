@@ -1,0 +1,74 @@
+{
+  "comparison": {
+    "current": {
+      "absolute": 1e-10,
+      "relative": 0.001
+    },
+    "current_corner_exclusion_steps": 2,
+    "voltage": {
+      "absolute": 1e-06,
+      "relative": 0.0001
+    }
+  },
+  "loop": {
+    "convergence_max_step_seconds": {
+      "denominator": 1000000000000,
+      "numerator": 2
+    },
+    "correlation": {
+      "acquisition_seconds": 5e-07,
+      "activity_seconds": 1e-09,
+      "control_volts": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "divided_edge_seconds": 5e-11,
+      "mean_frequency_ppm": 20.0
+    },
+    "lock": {
+      "final_windows": 5,
+      "frequency_ppm": 100.0,
+      "horizon_seconds": {
+        "denominator": 1000000,
+        "numerator": 40
+      },
+      "phase_seconds": 1e-09,
+      "window_seconds": 1e-06
+    },
+    "nominal_max_step_seconds": {
+      "denominator": 1000000000000,
+      "numerator": 10
+    },
+    "parent_python_peak_rss_bytes": 536870912,
+    "wall_timeout_seconds": 1800
+  },
+  "rationale": "Block budgets retain the independently accepted LPF policy. Comparison budgets exceed solver controls to allow integration and sampling error. Loop targets and reference uncertainty are frozen separately before DUT loop composition.",
+  "reference_provenance": {
+    "path": "reference/provenance.json",
+    "sha256": "a74c655587a27b8cceb9e9b27381ee04a321d8cbb0fe293029001f84256ec730"
+  },
+  "schema_version": "1.0",
+  "solver": {
+    "abstol_amperes": 1e-12,
+    "block_max_step_seconds": 1e-09,
+    "integration": "trapezoidal",
+    "reltol": 1e-06,
+    "uic": false,
+    "vntol_volts": 1e-09
+  },
+  "status": "block_and_loop_policy_frozen_before_dut_closed_loop",
+  "timing": {
+    "event_time_tolerance_seconds": {
+      "denominator": 1,
+      "numerator": 0
+    },
+    "horizon_seconds": {
+      "denominator": 1000000,
+      "numerator": 40
+    },
+    "tick_period_seconds": {
+      "denominator": 1000000000000000,
+      "numerator": 1
+    }
+  }
+}

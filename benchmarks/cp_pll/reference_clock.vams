@@ -1,0 +1,5 @@
+// Ideal 50 MHz reference, initially low, with exact integer femtosecond timing.
+module reference_clock(clock);
+  output integer clock=0;
+  always #10000000 clock=1-clock;
+endmodule

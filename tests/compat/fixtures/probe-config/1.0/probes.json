@@ -1,0 +1,9 @@
+{
+  "probes": [
+    {
+      "operation": "event_value",
+      "select": "top.x"
+    }
+  ],
+  "schema_version": "1.0"
+}

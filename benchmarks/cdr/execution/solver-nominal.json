@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "backend": "ngspice",
+  "options": {
+    "reltol": 1e-06,
+    "abstol": 1e-12,
+    "vntol": 1e-09
+  }
+}

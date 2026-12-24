@@ -1,0 +1,286 @@
+name: Release qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Full 40-character commit SHA to qualify
+        required: true
+        type: string
+      run_physical:
+        description: Run Docker and Podman profile checks
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  CANDIDATE_SHA: ${{ github.event.inputs.candidate_sha }}
+
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.3"
+      - name: Verify and record exact candidate
+        run: |
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test -z "$(git status --porcelain)"
+          mkdir -p artifacts/reports artifacts/junit artifacts/logs
+          python -c 'import json,platform,subprocess,sys; open("artifacts/environment.json","w").write(json.dumps({"python":sys.version,"platform":platform.platform(),"revision":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()},sort_keys=True)+"\n")'
+          python -m pip install --disable-pip-version-check -r requirements.lock
+          python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
+      - name: Build and inspect distributions
+        run: |
+          mkdir -p artifacts/packages
+          python -c 'from setuptools.build_meta import build_sdist,build_wheel; build_sdist("artifacts/packages"); build_wheel("artifacts/packages")'
+          VERSION=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          wheel=$(find artifacts/packages -maxdepth 1 -name '*.whl' -print -quit)
+          sdist=$(find artifacts/packages -maxdepth 1 -name '*.tar.gz' -print -quit)
+          python -m scripts.release.package_check --wheel "$wheel" --sdist "$sdist" --version "$VERSION" --report artifacts/packages/inspection.json
+          python -m pip download --only-binary=:all: --dest artifacts/package-dependencies -r requirements.lock
+          python -m scripts.release.package_install --wheel "$wheel" --sdist "$sdist" \
+            --wheelhouse artifacts/package-dependencies --workspace "$RUNNER_TEMP/package-qualification" \
+            --version "$VERSION" --report artifacts/packages/installed-smoke.json
+      - name: Run package stage
+        run: >-
+          python -m scripts.release.runner_measure --output artifacts/test-capacity/packages.json
+          --storage-path "$GITHUB_WORKSPACE" --timeout-seconds 20000 --
+          python -m scripts.release.qualification run-stage --stage-id packages
+          --revision "$CANDIDATE_SHA" --junit artifacts/junit/packages.xml
+          --identity artifacts/environment.json --output artifacts/reports/packages.json
+          --stdout artifacts/logs/packages.stdout --stderr artifacts/logs/packages.stderr
+          --evidence artifacts/packages/inspection.json --evidence artifacts/packages/installed-smoke.json --timeout-seconds 5400
+          -- python -m pytest tests/release/test_packages.py tests/release/test_package_smoke.py
+          -k "not cdr" -q --junitxml=artifacts/junit/packages.xml
+      - name: Report partial check scope
+        if: ${{ !inputs.run_physical }}
+        run: |
+          echo 'Partial release checks: packages and broad regression only.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Set run_physical=true to complete the M4.1 CI gate.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload package-stage evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: m41-${{ inputs.candidate_sha }}-packages
+          path: artifacts
+          if-no-files-found: warn
+          retention-days: 30
+
+  broad:
+    env:
+      AMSFORGE_BUILD_EVIDENCE_DIR: ${{ github.workspace }}/artifacts/native-builds/broad
+      RUSTUP_TOOLCHAIN: "1.75.0"
+      AMSFORGE_REQUIRE_RUST_RUNTIME: "1"
+      AMSFORGE_REQUIRE_NATIVE_WORKER: "1"
+      AMSFORGE_REVISION: ${{ inputs.candidate_sha }}
+      AMSFORGE_RUST_PACKAGE_DIR: ${{ github.workspace }}/artifacts/rust-runtime
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.3"
+      - name: Free preinstalled runner software
+        run: |
+          mkdir -p artifacts
+          df -h / | tee artifacts/disk-before-free.txt
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          df -h / | tee artifacts/disk-after-free.txt
+      - name: Start disk trace
+        run: |
+          mkdir -p artifacts
+          nohup bash -c 'while true; do { date -u +%FT%TZ; df -h /; podman system df 2>&1; docker system df 2>&1; du -sh "$RUNNER_TEMP" "$GITHUB_WORKSPACE" 2>&1; echo; } >> artifacts/disk-trace.log; sleep 60; done' > /dev/null 2>&1 &
+      - name: Measure runner and install locked test environment
+        run: |
+          mkdir -p artifacts/reports artifacts/junit artifacts/logs
+          df -h > artifacts/runner-disk.txt
+          free -h > artifacts/runner-memory.txt
+          sudo apt-get update
+          sudo apt-get install --yes podman
+          python -c 'import json,platform,subprocess,sys; open("artifacts/environment.json","w").write(json.dumps({"python":sys.version,"platform":platform.platform(),"revision":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()},sort_keys=True)+"\n")'
+          python -m pip install --disable-pip-version-check -r requirements.lock
+          python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
+      - name: Build and install the matching Rust runtime
+        run: |
+          rustup toolchain install 1.75.0 --profile minimal
+          python -m pip install --disable-pip-version-check -r native/event-runtime/build-requirements.lock
+          python -m scripts.release.build_rust_runtime --output-dir artifacts/rust-runtime
+          python -m pip install --no-index --no-deps --force-reinstall artifacts/rust-runtime/*.whl
+      - name: Build and install the default standalone cosim worker
+        run: |
+          cargo fetch --locked --manifest-path native/cosim-worker/Cargo.toml
+          python -m scripts.release.build_cosim_worker --output artifacts/cosim-worker
+          echo "$GITHUB_WORKSPACE/artifacts/cosim-worker" >> "$GITHUB_PATH"
+      - name: Install the pinned native tools on the runner
+        run: |
+          sudo apt-get install --yes libklu2 libgomp1
+          sudo mkdir -p /opt/amsforge
+          sudo chown "$(id -u):$(id -g)" /opt/amsforge
+          scripts/release/install_native_tools.sh docker /opt/amsforge
+          printf '%s\n' /opt/amsforge/tools/openvaf/bin /opt/amsforge/tools/ngspice-baseline/bin /opt/amsforge/tools/fst/bin >> "$GITHUB_PATH"
+          wheel=$(find "$GITHUB_WORKSPACE/artifacts/rust-runtime" -maxdepth 1 -name '*.whl' -print -quit)
+          {
+            echo "LD_LIBRARY_PATH=/opt/amsforge/tools/ngspice-storage/lib:/opt/amsforge/tools/ngspice-baseline/lib"
+            echo "AMSFORGE_NGSPICE_SHARED_LIBRARY=/opt/amsforge/tools/ngspice-storage/lib/libngspice.so"
+            echo "AMSFORGE_NGSPICE_BASELINE_LIBRARY=/opt/amsforge/tools/ngspice-baseline/lib/libngspice.so"
+            echo "OMP_NUM_THREADS=1"
+            echo "AMSFORGE_NATIVE_COSIM_WORKER=$GITHUB_WORKSPACE/artifacts/cosim-worker/amsforge-cosim-worker"
+            echo "AMSFORGE_RUST_RUNTIME_WHEEL=$wheel"
+            echo "AMSFORGE_REQUIRE_NATIVE_COSIM_ABI=1"
+            echo "AMSFORGE_REQUIRE_FST_TOOLS=1"
+            echo "AMSFORGE_REQUIRE_NATIVE_RC_RUNNER=1"
+            echo "AMSFORGE_REQUIRE_RUST_PACKAGES=1"
+          } >> "$GITHUB_ENV"
+      - name: Run required broad suite
+        env:
+          AMSFORGE_REQUIRE_CONTAINER: "1"
+          AMSFORGE_REQUIRE_COSIM_CONTAINERS: "1"
+          AMSFORGE_REQUIRE_DERIVATIVE_CONTAINERS: "1"
+          AMSFORGE_SKIP_PROFILE_IMAGE_SMOKE: "1"
+        run: >-
+          python -m scripts.release.runner_measure --output artifacts/test-capacity/broad.json
+          --storage-path "$GITHUB_WORKSPACE" --timeout-seconds 20000 --
+          python -m scripts.release.qualification run-stage --stage-id broad
+          --revision "$CANDIDATE_SHA" --junit artifacts/junit/broad.xml
+          --identity artifacts/environment.json --output artifacts/reports/broad.json
+          --stdout artifacts/logs/broad.stdout --stderr artifacts/logs/broad.stderr
+          --environment-flag AMSFORGE_REQUIRE_CONTAINER
+          --environment-flag AMSFORGE_REQUIRE_COSIM_CONTAINERS
+          --environment-flag AMSFORGE_REQUIRE_DERIVATIVE_CONTAINERS
+          --environment-flag AMSFORGE_SKIP_PROFILE_IMAGE_SMOKE
+          --evidence artifacts/native-builds/broad
+          --timeout-seconds 18000 -- python -m pytest tests -q
+          --ignore=tests/verification -k "not cdr"
+          --basetemp="$RUNNER_TEMP/broad-pytest" --junitxml=artifacts/junit/broad.xml
+      - name: Remove broad pytest temporary files
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/broad-pytest"
+      - name: Upload broad-stage evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: m41-${{ inputs.candidate_sha }}-broad
+          path: artifacts
+          if-no-files-found: warn
+          retention-days: 30
+
+  profiles:
+    if: ${{ inputs.run_physical && needs.broad.result == 'success' }}
+    env:
+      AMSFORGE_BUILD_EVIDENCE_DIR: ${{ github.workspace }}/artifacts/native-builds/profiles
+    needs: broad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.3"
+      - name: Free preinstalled runner software
+        run: |
+          mkdir -p artifacts
+          df -h / | tee artifacts/disk-before-free.txt
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          df -h / | tee artifacts/disk-after-free.txt
+      - name: Start disk trace
+        run: |
+          mkdir -p artifacts
+          nohup bash -c 'while true; do { date -u +%FT%TZ; df -h /; podman system df 2>&1; docker system df 2>&1; du -sh "$RUNNER_TEMP" "$GITHUB_WORKSPACE" 2>&1; echo; } >> artifacts/disk-trace.log; sleep 60; done' > /dev/null 2>&1 &
+      - name: Install locked test environment and record capacity
+        run: |
+          mkdir -p artifacts/reports artifacts/junit artifacts/logs
+          df -h > artifacts/runner-disk.txt
+          free -h > artifacts/runner-memory.txt
+          python -c 'import json,platform,subprocess,sys; open("artifacts/environment.json","w").write(json.dumps({"python":sys.version,"platform":platform.platform(),"revision":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()},sort_keys=True)+"\n")'
+          python -m pip install --disable-pip-version-check -r requirements.lock
+          python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
+          sudo apt-get update
+          sudo apt-get install --yes podman
+      - name: Run required Docker and Podman profile workflows
+        env:
+          AMSFORGE_REQUIRE_CONTAINER: "1"
+          AMSFORGE_PROFILE_PHYSICAL: "0"
+        run: >-
+          python -m scripts.release.runner_measure --output artifacts/test-capacity/profiles.json
+          --storage-path "$GITHUB_WORKSPACE" --timeout-seconds 20000 --
+          python -m scripts.release.qualification run-stage --stage-id profiles
+          --revision "$CANDIDATE_SHA" --junit artifacts/junit/profiles.xml
+          --identity artifacts/environment.json --output artifacts/reports/profiles.json
+          --stdout artifacts/logs/profiles.stdout --stderr artifacts/logs/profiles.stderr
+          --environment-flag AMSFORGE_REQUIRE_CONTAINER
+          --environment-flag AMSFORGE_PROFILE_PHYSICAL
+          --evidence artifacts/native-builds/profiles --evidence artifacts/profile-pytest --timeout-seconds 14400
+          -- python -m pytest tests/container/test_container_smoke.py
+          tests/integration/test_container_simulate.py tests/container/test_loop_gate.py -k "not cdr" -q
+          --basetemp=artifacts/profile-pytest --junitxml=artifacts/junit/profiles.xml
+      - name: Report CDR exclusion
+        run: |
+          echo 'The M4.1 gate covers packages, broad regression, and Docker/Podman profiles.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'CDR tests are excluded from CI; run them locally when CDR validation is needed.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload profile evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: m41-${{ inputs.candidate_sha }}-profiles
+          path: artifacts
+          if-no-files-found: warn
+          retention-days: 30
+
+  validate:
+    if: ${{ inputs.run_physical && needs.profiles.result == 'success' }}
+    needs: profiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.3"
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          pattern: m41-${{ inputs.candidate_sha }}-*
+          path: artifacts/downloaded
+          merge-multiple: false
+      - name: Validate stage reports for exact candidate
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("artifacts/downloaded")
+          reports = [json.loads(path.read_text()) for path in root.glob("*/reports/*.json")]
+          Path("artifacts/reports.json").write_text(json.dumps(reports, indent=2, sort_keys=True) + "\n")
+          PY
+          python -m scripts.release.qualification validate --gates scripts/release/gates.json \
+          --reports artifacts/reports.json --revision "$CANDIDATE_SHA" --output artifacts/qualification.json
+      - name: Upload final qualification evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: m41-${{ inputs.candidate_sha }}-qualification
+          path: artifacts
+          if-no-files-found: error
+          retention-days: 30

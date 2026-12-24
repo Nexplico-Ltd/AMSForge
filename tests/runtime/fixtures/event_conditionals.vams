@@ -1,0 +1,16 @@
+module event_conditionals;
+  parameter integer LIMIT = 2;
+  integer count, result;
+
+  initial begin
+    count = 0;
+    result = 0;
+    if (LIMIT == 2) begin
+      count <= 1;
+      #0 case (count)
+        1, 2: result = 7;
+        default: result = 0;
+      endcase
+    end
+  end
+endmodule

@@ -1,0 +1,15 @@
+Injected-current LPF acceptance
+.model af_instance af_model
+Ipump vin 0 PWL(0 0 1n 0 2n 100u 2u 100u)
+Rdc vin 0 1e12
+N1 vin vout af_instance
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9 method=trap
+.control
+pre_osdi model.osdi
+set wr_singlescale
+set numdgt=15
+tran 1n 2u 0 1n
+wrdata trace.dat v(vin) v(vout)
+quit
+.endc
+.end

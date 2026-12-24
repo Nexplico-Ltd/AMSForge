@@ -1,0 +1,87 @@
+{
+  "apt_snapshot": "20250115T000000Z",
+  "apt_suites": [
+    "noble",
+    "noble-updates",
+    "noble-security"
+  ],
+  "architecture": "amd64",
+  "base_digest": "sha256:278628f08d4979fb9af9ead44277dbc9c92c2465922310916ad0c46ec9999295",
+  "base_image": "docker.io/library/ubuntu:noble-20241015",
+  "build_jobs": 2,
+  "ca_bootstrap": {
+    "sha256": "641de77d8f142cfd62a1a6f964ba67b20754d3337c480efb529d086075a06c9a",
+    "url": "https://snapshot.ubuntu.com/ubuntu/20250115T000000Z/pool/main/c/ca-certificates/ca-certificates_20240203_all.deb"
+  },
+  "libfst": {
+    "archive_sha256": "6c31dad3616c8f7eef7998e03fe282738a1627c6da36cb9781c8876ce0e9c204",
+    "commit": "518618135dea24344fb5499132e1d0da2e80dd7a",
+    "notices": ["LICENSE"],
+    "source_url": "https://codeload.github.com/gtkwave/libfst/tar.gz/518618135dea24344fb5499132e1d0da2e80dd7a"
+  },
+  "ngspice": {
+    "archive_sha256": "bb906feedef965b08937d779c510d0db6a8a1cbcc28b3ea3e53db70ab520921d",
+    "commit": "80d22fc802557f8068d83637be905e1536e1c2a4",
+    "notices": [
+      "COPYING"
+    ],
+    "source_url": "https://codeload.github.com/imr/ngspice/tar.gz/80d22fc802557f8068d83637be905e1536e1c2a4"
+  },
+  "openvaf": {
+    "archive_sha256": "bbd1be1b159eae7da179f0a756468f42a46c6fb654ebbf1c49a1aa800ecca616",
+    "cargo_lock_sha256": "a023f9938277ec6a269135ad7d19cf45874e5e3de094c942036264573bf11006",
+    "commit": "2ab0d05fcf9ffd21cc5f49022b7624224cb96b1f",
+    "gvn_patch_sha256": "2020abe0c9d1bb58ef18e92a4be66f8162ee35309e774e1828d3288d45e5dcaf",
+    "idt_patch_sha256": "8d742ff8a65f0e1130f5221099881b5a7e449384f8d699974d8a8d14f5b51b6a",
+    "notices": [
+      "LICENSE",
+      "copyright"
+    ],
+    "patch_sha256": "15677f8674187471649a28c195168003ea2019f6a3393cd2070369881b0f96fa",
+    "source_url": "https://codeload.github.com/dwarning/OpenVAF/tar.gz/2ab0d05fcf9ffd21cc5f49022b7624224cb96b1f",
+    "version": "23.5.0"
+  },
+  "packages": {
+    "build": {
+      "autoconf": "2.71-3",
+      "automake": "1:1.16.5-1.3ubuntu1",
+      "binutils": "2.42-4ubuntu2.3",
+      "bison": "2:3.8.2+dfsg-1build2",
+      "build-essential": "12.10ubuntu1",
+      "ca-certificates": "20240203",
+      "cargo": "1.75.0+dfsg0ubuntu1-0ubuntu7.1",
+      "clang-16": "1:16.0.6-23ubuntu4",
+      "curl": "8.5.0-2ubuntu10.6",
+      "flex": "2.6.4-8.2build1",
+      "git": "1:2.43.0-1ubuntu7.2",
+      "libedit-dev": "3.1-20230828-1build1",
+      "libpolly-16-dev": "1:16.0.6-23ubuntu4",
+      "libreadline-dev": "8.2-4build1",
+      "libsuitesparse-dev": "1:7.6.1+dfsg-1build1",
+      "libtool": "2.4.7-7build1",
+      "libxml2-dev": "2.9.14+dfsg-1.3ubuntu3",
+      "libzstd-dev": "1.5.5+dfsg2-2build1.1",
+      "lld-16": "1:16.0.6-23ubuntu4",
+      "llvm-16-dev": "1:16.0.6-23ubuntu4",
+      "pkg-config": "1.8.1-2build1",
+      "python3": "3.12.3-0ubuntu2",
+      "rustc": "1.75.0+dfsg0ubuntu1-0ubuntu7.1",
+      "zlib1g-dev": "1:1.3.dfsg-3.1ubuntu2.1"
+    },
+    "runtime": {
+      "binutils": "2.42-4ubuntu2.3",
+      "ca-certificates": "20240203",
+      "libgomp1": "14.2.0-4ubuntu2~24.04",
+      "libklu2": "1:7.6.1+dfsg-1build1",
+      "libstdc++6": "14.2.0-4ubuntu2~24.04",
+      "libtinfo6": "6.4+20240113-1ubuntu2",
+      "libzstd1": "1.5.5+dfsg2-2build1.1",
+      "python3": "3.12.3-0ubuntu2",
+      "python3-venv": "3.12.3-0ubuntu2",
+      "time": "1.9-0.2build1",
+      "zlib1g": "1:1.3.dfsg-3.1ubuntu2.1"
+    }
+  },
+  "python_version": "3.12.3",
+  "schema_version": 1
+}

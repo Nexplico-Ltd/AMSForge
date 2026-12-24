@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "top": "pll_top",
+  "sources": [
+    "adapted/pll_top.vams",
+    "reference_clock.vams",
+    "adapted/pfd.vams",
+    "adapted/cp.vams",
+    "adapted/lpf.vams",
+    "adapted/vco.vams",
+    "adapted/divider.vams"
+  ]
+}

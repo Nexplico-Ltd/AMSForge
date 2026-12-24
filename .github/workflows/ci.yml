@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      # actions/checkout v6.0.3, pinned to its reviewed release commit.
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      # actions/setup-python v6.2.0, pinned to its reviewed release commit.
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install locked dependencies and package
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.lock
+          python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
+      - name: Run fast compiler, runtime, and documentation checks
+        run: >-
+          python -m pytest
+          tests/frontend tests/ir tests/runtime tests/bridges tests/benchmarks
+          tests/backend/test_cli.py tests/backend/test_expressions.py
+          tests/backend/test_lower.py tests/backend/test_mixed_compile.py
+          tests/backend/test_netlist.py tests/backend/test_provenance.py
+          tests/backend/test_source_compile.py tests/backend/test_veriloga.py
+          tests/backend/test_native_capability.py tests/backend/test_native_characterization.py
+          tests/backend/test_native_lower.py tests/backend/test_native_experiment.py
+          tests/container/test_container_contract.py tests/agent tests/docs tests/compat
+          tests/integration/test_default_event_engine.py
+          tests/release/test_ci_contract.py tests/release/test_qualification.py
+          tests/release/test_release_docs.py tests/release/test_version_consistency.py
+          tests/release/test_runner_measure.py
+          -k "not cdr" -q
+      - name: Build and inspect wheel and sdist
+        run: |
+          mkdir -p artifacts/packages
+          python -c 'import os,sys; from setuptools.build_meta import build_sdist,build_wheel; build_sdist("artifacts/packages", config_settings=None); build_wheel("artifacts/packages", config_settings=None)'
+          VERSION=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          wheel=$(find artifacts/packages -maxdepth 1 -name '*.whl' -print -quit)
+          sdist=$(find artifacts/packages -maxdepth 1 -name '*.tar.gz' -print -quit)
+          python -m scripts.release.package_check --wheel "$wheel" --sdist "$sdist" --version "$VERSION" --report artifacts/packages/package-inspection.json
+      - name: Upload package evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: packages-py${{ matrix.python-version }}
+          path: artifacts/packages
+          if-no-files-found: warn
+          retention-days: 14
+
+  native:
+    name: Rust mixed correctness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: "1.75.0"
+      AMSFORGE_REQUIRE_RUST_RUNTIME: "1"
+      AMSFORGE_REQUIRE_NATIVE_WORKER: "1"
+      AMSFORGE_REVISION: ${{ github.sha }}
+      AMSFORGE_RUST_PACKAGE_DIR: ${{ github.workspace }}/artifacts/rust-runtime
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.12.3"
+      - name: Install pinned compiler and locked Python inputs
+        run: |
+          rustup toolchain install 1.75.0 --profile minimal
+          python -m pip install --disable-pip-version-check -r requirements.lock -r native/event-runtime/build-requirements.lock
+          python -m pip install --disable-pip-version-check --no-deps --no-build-isolation .
+      - name: Build matching optional runtime and run native unit tests
+        run: |
+          mkdir -p artifacts
+          python -m scripts.release.build_rust_runtime --output-dir artifacts/rust-runtime
+          python -m pip install --no-index --no-deps --force-reinstall artifacts/rust-runtime/*.whl
+          cargo test --manifest-path native/event-runtime/Cargo.toml --locked
+          runtime_wheel=$(find "$GITHUB_WORKSPACE/artifacts/rust-runtime" -maxdepth 1 -name '*.whl' -print -quit)
+          echo "AMSFORGE_RUST_RUNTIME_WHEEL=$runtime_wheel" >> "$GITHUB_ENV"
+      - name: Build and install the default standalone worker
+        run: |
+          cargo fetch --locked --manifest-path native/cosim-worker/Cargo.toml
+          python -m scripts.release.build_cosim_worker --output artifacts/cosim-worker
+          echo "$GITHUB_WORKSPACE/artifacts/cosim-worker" >> "$GITHUB_PATH"
+      - name: Run required native mixed correctness and installed workflows
+        run: >-
+          python -m pytest -q
+          tests/runtime/rust_core
+          tests/backend/test_project_job_protocol.py tests/backend/test_project_job_worker.py
+          tests/backend/test_project_job_publish.py tests/backend/test_project_job_supervisor.py
+          tests/integration/test_default_event_engine.py tests/integration/test_rust_mixed_selection.py
+          tests/integration/test_default_native_cosim.py tests/integration/test_cosim_backend_selection.py
+          tests/verification/test_rust_mixed_evidence.py tests/verification/test_source_cross_evidence.py
+          tests/probes/test_inspection_mixed.py tests/release/test_rust_mixed_install.py
+          tests/release/test_default_rust_install.py tests/release/test_ci_contract.py
+      - name: Verify standalone worker evidence and comparison policy contracts
+        run: >-
+          python -m pytest -q
+          tests/release/test_native_cosim_install.py
+          tests/performance/test_native_cosim_comparison.py
+      - name: Upload native build identities
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: rust-mixed-correctness
+          path: |
+            artifacts/rust-runtime
+            artifacts/cosim-worker
+          if-no-files-found: warn
+          retention-days: 14

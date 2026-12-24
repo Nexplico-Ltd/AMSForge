@@ -1,0 +1,17 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+module sampled_project(p);
+  inout p;
+  electrical p;
+  real control_sample;
+  integer clk=0, half=0;
+  analog begin
+    // Conductance establishes the capacitor branch operating point.
+    I(p) <+ (V(p)-1.8)/1000.0;
+    I(p) <+ 1e-12*ddt(V(p));
+  end
+  always begin
+    half=$ceil(0.5/(10e9+50e6*(control_sample-0.9))/1e-15);
+    #half clk=1-clk;
+  end
+endmodule

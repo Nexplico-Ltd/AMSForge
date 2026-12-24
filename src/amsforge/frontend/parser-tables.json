@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "grammar_sha256": "0d4d96cbc1b45b9a4325f9c7acd611203f273ad0b58d20e426c7d00a47a2c80c",
+  "lark_version": "1.3.1",
+  "tables": {
+    "compilation_unit": {
+      "canonical_sha256": "f0c030da2b70260d4be379453fa16e965f49beaf41620b2e78c9c64a366bf69c",
+      "file": "parser-tables-compilation_unit.bin",
+      "sha256": "fd2b39c8652f01b2688e14c390ebbedc16ecb63f6a1be07ce823c0913f7eeda0"
+    },
+    "start": {
+      "canonical_sha256": "27e56a5bf1067728060c7691d3f3430abca06defd083215cd1cc033a21199e8a",
+      "file": "parser-tables-start.bin",
+      "sha256": "3a57978aaeda4825c7e0c6afe05280322e53326215fa673e5a10fb5ee73c26fd"
+    }
+  }
+}

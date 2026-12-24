@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "status": "frozen_semantic_intent_not_executable_configuration",
+  "links": [
+    {"direction": "d2a", "source": "stimulus_bit", "target": "data_voltage", "quantity": "voltage", "map": [[0, 0.0], [1, 1.8]]},
+    {"direction": "a2d", "source": "data_voltage", "target": "sliced_bit", "quantity": "voltage", "threshold_volts": 0.9, "edge_direction": "both"},
+    {"direction": "d2a", "source": "up", "target": "up_voltage", "quantity": "voltage", "map": [[0, 0.0], [1, 1.8]]},
+    {"direction": "d2a", "source": "dn", "target": "dn_voltage", "quantity": "voltage", "map": [[0, 0.0], [1, 1.8]]},
+    {"direction": "a2d", "source": "clock_voltage", "target": "recovered_clock", "quantity": "voltage", "threshold_volts": 0.9, "edge_direction": "both"}
+  ],
+  "constraints": [
+    "The data D2A and slicer A2D share an observed node; current adapter direct-feedthrough restrictions require a reviewed implementation change.",
+    "The analog VCO phase expression is not an executable supported construct at this checkpoint.",
+    "No implicit analog/event conversion is permitted."
+  ]
+}

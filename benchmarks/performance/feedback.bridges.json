@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0", "module": "top",
+  "runtime": {"tick_period_seconds": {"numerator": 1, "denominator": 1000000000}},
+  "bridges": {
+    "a2d": [{"id": "feedback_sense", "target": "sense", "channel": "sense", "quantity": "voltage", "encoding": "binary", "threshold": 0.9, "hysteresis": 0.04, "edge_direction": "both"}],
+    "d2a": [{"id": "feedback_drive", "source": "sense", "channel": "drive", "quantity": "voltage", "update": "ideal", "value_map": [[0, 0.0], [1, -1.8]]}]
+  },
+  "backends": {"ngspice": {
+    "a2d": [{"channel": "sense", "node": "out"}],
+    "d2a": [{"channel": "drive", "source_name": "Vdrive", "source_kind": "voltage"}],
+    "max_step_seconds": {"numerator": 1, "denominator": 1000000}, "wall_timeout_seconds": 90
+  }}
+}

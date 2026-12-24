@@ -1,0 +1,23 @@
+[build-system]
+requires = ["maturin==1.8.3"]
+build-backend = "maturin"
+
+[project]
+name = "amsforge-rust-runtime"
+version = "1.0.0"
+requires-python = ">=3.11"
+description = "Optional deterministic AMSForge event runtime"
+license = {file = "LICENSE"}
+
+[tool.maturin]
+features = ["extension-module"]
+include = [
+  {path = "Cargo.lock", format = "sdist"},
+  {path = "rust-toolchain.toml", format = "sdist"},
+  {path = "build-requirements.lock", format = "sdist"},
+  {path = "dependencies.json", format = "sdist"},
+  {path = "LICENSE", format = "sdist"},
+  {path = "NOTICE", format = "sdist"},
+  {path = "README.md", format = "sdist"},
+  {path = "tests/*.rs", format = "sdist"},
+]

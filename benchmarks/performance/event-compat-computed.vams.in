@@ -1,0 +1,4 @@
+module top;
+{{declarations}}
+always begin x0=x0+1; #($ceil(20.0/2.0)); end
+endmodule

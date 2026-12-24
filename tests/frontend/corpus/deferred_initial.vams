@@ -1,0 +1,13 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+module deferred_example(out);
+  output out;
+  electrical out;
+  real state;
+  initial begin
+    state = 1.0;
+  end
+  analog begin
+    V(out) <+ state;
+  end
+endmodule

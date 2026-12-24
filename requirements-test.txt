@@ -1,0 +1,5 @@
+# Host validation dependencies; supported interpreter: Python 3.11.
+# Install the application and runtime dependencies from pyproject.toml with
+# `python3 -m pip install -e .`; this file contains test-only dependencies.
+pytest==8.4.2
+PyYAML==6.0.2

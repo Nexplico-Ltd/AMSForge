@@ -1,0 +1,13 @@
+{
+  "schema_version":"1.1",
+  "module":"sampled_project",
+  "bridges":{
+    "a2d":[],"d2a":[],
+    "sampled_real":[{"id":"sample","target":"control_sample","channel":"control","quantity":"voltage","encoding":"real","sample":"arrival_snapshot"}]
+  },
+  "runtime":{"tick_period_seconds":{"numerator":1,"denominator":1000000000000000},"event_time_tolerance_seconds":{"numerator":0,"denominator":1}},
+  "backends":{"ngspice":{
+    "a2d":[],"d2a":[],"sampled_real":[{"channel":"control","node":"out"}],
+    "max_step_seconds":{"numerator":1,"denominator":100000000000},"wall_timeout_seconds":30
+  }}
+}

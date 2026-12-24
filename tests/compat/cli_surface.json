@@ -1,0 +1,43 @@
+{
+  "analyze": {
+    "--format": [
+      "envelope",
+      "json",
+      "text"
+    ]
+  },
+  "check": {
+    "--expect-spec-sha256": [],
+    "--format": [
+      "envelope",
+      "native"
+    ],
+    "--output": [],
+    "--run": [],
+    "--spec": []
+  },
+  "compile": {
+    "--backend": [
+      "ngspice"
+    ],
+    "--emit-ir": [],
+    "--format": [
+      "envelope",
+      "text"
+    ],
+    "--output-dir": []
+  },
+  "simulate": {
+    "--format": [
+      "envelope",
+      "text"
+    ],
+    "--output-dir": [],
+    "--testbench": []
+  },
+  "skill install": {
+    "--dest": [],
+    "--name": []
+  },
+  "skill list": {}
+}

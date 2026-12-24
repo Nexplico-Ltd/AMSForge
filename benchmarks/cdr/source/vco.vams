@@ -1,0 +1,12 @@
+// Continuous analog phase VCO; idtmod needs a later supported-subset decision.
+module vco(control, clock_voltage);
+  input control;
+  output clock_voltage;
+  electrical control, clock_voltage;
+  parameter real f0=995000000.0, kvco=100000000.0;
+  real phase;
+  analog begin
+    phase=idtmod(f0+kvco*V(control),0.6,1.0);
+    V(clock_voltage)<+0.9+0.9*(phase<0.5 ? 1.0 : -1.0);
+  end
+endmodule

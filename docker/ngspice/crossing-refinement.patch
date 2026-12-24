@@ -1,0 +1,210 @@
+--- a/src/include/ngspice/cktdefs.h
++++ b/src/include/ngspice/cktdefs.h
+@@ -62,6 +62,17 @@
+     PARM_IC,
+     PARM_NODETYPE,
+ };
++
++/* Circuit-owned accepted voltage trip monitors. */
++typedef struct {
++    int node;
++    int direction;
++    double threshold;
++    double resolution;
++    double accepted_value;
++    double accepted_time;
++} CKTcrossing;
++#define CKT_MAX_CROSSINGS 64
+ 
+ struct CKTcircuit {
+ 
+@@ -94,6 +105,9 @@
+ #define CKTstate7 CKTstates[7]
+     int CKTexternalPaused;      /* Accepted transient pause readiness. */
+     int CKTexternalPending;     /* External-input discontinuity on next resume. */
++    int CKTcrossingCount;
++    double CKTcrossingSaveDelta;
++    CKTcrossing CKTcrossings[CKT_MAX_CROSSINGS];
+     double CKTtime;             /* Current transient simulation time */
+     double CKTdelta;            /* next time step in transient simulation */
+     double CKTdeltaOld[7];      /* Memory for the 7 most recent CKTdelta */
+--- a/src/include/ngspice/sharedspice.h
++++ b/src/include/ngspice/sharedspice.h
+@@ -455,6 +455,13 @@
+ IMPEXP
+ NG_BOOL ngSpice_NotifyExternalDiscontinuity(void);
+ 
++/* Arm accepted-point voltage trips for native pre-accept refinement. */
++IMPEXP
++NG_BOOL ngSpice_ClearCrossings(void);
++IMPEXP
++NG_BOOL ngSpice_AddCrossing(const char *node, double threshold,
++                          int direction, double resolution);
++
+ /* Set variable no_spinit, if reading 'spinit' is not wanted. */
+ IMPEXP
+ int ngSpice_nospinit(void);
+--- a/src/sharedspice.c
++++ b/src/sharedspice.c
+@@ -1336,6 +1336,61 @@
+     return(TRUE);
+ }
+ 
++static CKTcircuit *crossing_paused_circuit(void)
++{
++    CKTcircuit *ckt;
++    if (ngSpice_running() || !ft_curckt || !ft_curckt->ci_ckt)
++        return NULL;
++    ckt = ft_curckt->ci_ckt;
++    if (!ckt->CKTexternalPaused || !(ckt->CKTcurrentAnalysis & DOING_TRAN) ||
++        !isfinite(ckt->CKTtime) || ckt->CKTtime < 0.0 ||
++        ckt->CKTtime >= ckt->CKTfinalTime || !ckt->CKTrhsOld)
++        return NULL;
++    return ckt;
++}
++
++IMPEXP
++NG_BOOL ngSpice_ClearCrossings(void)
++{
++    CKTcircuit *ckt = crossing_paused_circuit();
++    if (!ckt)
++        return FALSE;
++    ckt->CKTcrossingCount = 0;
++    ckt->CKTcrossingSaveDelta = 0.0;
++    return TRUE;
++}
++
++IMPEXP
++NG_BOOL ngSpice_AddCrossing(const char *name, double threshold,
++                          int direction, double resolution)
++{
++    CKTcircuit *ckt = crossing_paused_circuit();
++    CKTnode *node;
++    CKTcrossing *monitor;
++    double value;
++    if (!ckt || !name || !*name || !isfinite(threshold) ||
++        !isfinite(resolution) || resolution <= 0.0 ||
++        (direction != 1 && direction != -1) ||
++        ckt->CKTcrossingCount >= CKT_MAX_CROSSINGS)
++        return FALSE;
++    for (node = ckt->CKTnodes; node; node = node->next)
++        if (cieq(node->name, name))
++            break;
++    if (!node || node->number <= 0 || node->type != SP_VOLTAGE)
++        return FALSE;
++    value = ckt->CKTrhsOld[node->number];
++    if (!isfinite(value) || (direction == 1 ? value >= threshold : value < threshold))
++        return FALSE;
++    monitor = &ckt->CKTcrossings[ckt->CKTcrossingCount++];
++    monitor->node = node->number;
++    monitor->direction = direction;
++    monitor->threshold = threshold;
++    monitor->resolution = resolution;
++    monitor->accepted_value = value;
++    monitor->accepted_time = ckt->CKTtime;
++    return TRUE;
++}
++
+ static double *bkpttmp = NULL;
+ static int bkpttmpsize = 0;
+ 
+--- a/src/spicelib/devices/cktinit.c
++++ b/src/spicelib/devices/cktinit.c
+@@ -34,6 +34,8 @@
+ 
+     sckt->CKTexternalPaused = 0;
+     sckt->CKTexternalPending = 0;
++    sckt->CKTcrossingCount = 0;
++    sckt->CKTcrossingSaveDelta = 0.0;
+ 
+     /* dynamically allocate the array of model lists */
+     sckt->CKThead = TMALLOC(GENmodel *, DEVmaxnum);
+--- a/src/spicelib/analysis/dctran.c
++++ b/src/spicelib/analysis/dctran.c
+@@ -131,6 +131,10 @@
+     int redostep;
+ #endif
+     ckt->CKTexternalPaused = 0;
++    if (restart) {
++        ckt->CKTcrossingCount = 0;
++        ckt->CKTcrossingSaveDelta = 0.0;
++    }
+     if(restart || ckt->CKTtime == 0) {
+         ckt->CKTexternalPending = 0;
+         delta=MIN(ckt->CKTfinalTime/100,ckt->CKTstep)/10;
+@@ -424,6 +428,27 @@
+     printf("Delta %g accepted at time %g (finaltime: %g)\n",ckt->CKTdelta,ckt->CKTtime,ckt->CKTfinalTime);
+     fflush(stdout);
+ #endif /* STEPDEBUG */
++    /* Restore normal step growth only after a refined trip is accepted. */
++    if (ckt->CKTcrossingSaveDelta > 0.0) {
++        for (i = 0; i < ckt->CKTcrossingCount; i++) {
++            CKTcrossing *monitor = &ckt->CKTcrossings[i];
++            double value = ckt->CKTrhsOld[monitor->node];
++            int crossed = monitor->direction == 1 ?
++                monitor->accepted_value < monitor->threshold && value >= monitor->threshold :
++                monitor->accepted_value >= monitor->threshold && value < monitor->threshold;
++            if (crossed) {
++                ckt->CKTdelta = MAX(ckt->CKTdelta,
++                    MIN(ckt->CKTcrossingSaveDelta, ckt->CKTmaxStep));
++                ckt->CKTcrossingSaveDelta = 0.0;
++                break;
++            }
++        }
++    }
++    for (i = 0; i < ckt->CKTcrossingCount; i++) {
++        CKTcrossing *monitor = &ckt->CKTcrossings[i];
++        monitor->accepted_value = ckt->CKTrhsOld[monitor->node];
++        monitor->accepted_time = ckt->CKTtime;
++    }
+     ckt->CKTstat->STATaccepted ++;
+     ckt->CKTbreak = 0;
+     /* XXX Error will cause single process to bail. */
+@@ -826,6 +851,37 @@
+                 return(converged);
+         }
+ 
++#ifdef SHARED_MODULE
++        /* Reject an unaccepted crossing trial before device accept hooks. */
++        if (converged == 0) {
++            int refine = 0;
++            for (i = 0; i < ckt->CKTcrossingCount; i++) {
++                CKTcrossing *monitor = &ckt->CKTcrossings[i];
++                double value = ckt->CKTrhsOld[monitor->node];
++                double width = ckt->CKTtime - monitor->accepted_time;
++                int crossed;
++                if (!isfinite(value) || !isfinite(width) || width < 0.0)
++                    return E_TIMESTEP;
++                crossed = monitor->direction == 1 ?
++                    monitor->accepted_value < monitor->threshold && value >= monitor->threshold :
++                    monitor->accepted_value >= monitor->threshold && value < monitor->threshold;
++                if (crossed && width > monitor->resolution)
++                    refine = 1;
++            }
++            if (refine) {
++                double left = ckt->CKTtime - olddelta;
++                double proposed = .5 * olddelta;
++                if (!isfinite(proposed) || proposed <= ckt->CKTdelmin ||
++                    !(left + proposed > left))
++                    return E_TIMESTEP;
++                ckt->CKTcrossingSaveDelta = MAX(ckt->CKTcrossingSaveDelta, olddelta);
++                ckt->CKTdelta = proposed;
++                redostep = 1;
++                goto rejectStep;
++            }
++        }
++#endif
++
+         if(converged != 0) {
+ #ifndef CLUSTER
+ #ifndef SHARED_MODULE
+@@ -994,6 +1050,9 @@
+             }
+         }
+ 
++#ifdef SHARED_MODULE
++rejectStep:
++#endif
+         if (ckt->CKTdelta <= ckt->CKTdelmin) {
+             if (olddelta > ckt->CKTdelmin) {
+                 ckt->CKTdelta = ckt->CKTdelmin;
