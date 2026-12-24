@@ -83,18 +83,18 @@ supplies it.
 
 - [ ] Confirm the intended public refs and inspect their complete Git history.
 - [x] Record owner approval to preserve author metadata on `main`.
-- [ ] Resolve historical CP-PLL copies for the intended public refs through adequate rights
+- [x] Resolve historical CP-PLL copies for the intended public refs through adequate rights
   evidence or an initial source snapshot excluding affected history; see
-  [the publication review](publication-review.md). Evidence to record: the rights statement or the
-  snapshot commit. Prepared option: `scripts/release/snapshot.py` builds and verifies an initial
-  snapshot without the affected history (see [the publication review](publication-review.md));
-  the owner selected the snapshot, the GitHub noreply author identity and the destination
-  `Nexplico-Ltd/AMSForge` (2026-12-24); the development repository keeps its history privately as
-  `AMSForge-dev`. The owner still authorizes publication. The full qualification must pass on the snapshot commit itself.
+  [the publication review](publication-review.md). The owner selected the snapshot built by
+  `scripts/release/snapshot.py` and authorized making it public (2026-12-24): commit
+  `a1dfd9791c5e3e946682e1041f8ea778304a715e` of `Nexplico-Ltd/AMSForge`. The development repository
+  keeps its history privately as `AMSForge-dev`. The full qualification must still pass on the exact
+  commit that is released.
 - [ ] Record actual third-party license evidence for the pinned tool image. Evidence: the license
   texts and image digest reviewed.
-- [ ] Enable GitHub Private Vulnerability Reporting when the repository is public, verify it, and
-  replace the pending notice in `SECURITY.md` with the confirmed route and supported-version policy.
+- [x] Enable GitHub Private Vulnerability Reporting when the repository is public, verify it, and
+  replace the pending notice in `SECURITY.md` with the confirmed route and supported-version policy
+  (2026-12-24; see [the publication review](publication-review.md)).
 - [ ] Review the final candidate refs, artifact hashes, and qualification evidence; give explicit
   authorization for publication.
 - [x] Instruct the version bump to 1.0.0 (one commit; `tests/release/test_version_consistency.py`

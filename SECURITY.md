@@ -1,16 +1,24 @@
 # Security Policy
 
-AMSForge is preparing its first public release. The repository owner intends
-to enable GitHub Private Vulnerability Reporting when the repository becomes
-public. The feature has not yet been enabled or verified.
+## Reporting a vulnerability
 
-Do not report an unpatched vulnerability through a public issue or discussion.
-Before publication, enable **Private vulnerability reporting** in the
-repository's GitHub Security settings and verify that the private report link
-is available while signed out. Then update this policy with the verified
-reporting instructions and supported release versions. No response-time or
-remediation guarantee is stated here.
+Report a suspected vulnerability privately through GitHub:
+[open a private report](https://github.com/Nexplico-Ltd/AMSForge/security/advisories/new), or choose
+**Report a vulnerability** on the repository's
+[Security page](https://github.com/Nexplico-Ltd/AMSForge/security). Submitting a report requires a
+GitHub account. Do not report an unpatched vulnerability in a public issue, pull request or discussion.
 
-Until GitHub confirms the feature is active, this file is a release-candidate
-placeholder, not an active reporting route. Public release is blocked while
-this notice is present.
+Include the AMSForge version or commit, the environment, the steps or input files that reproduce the
+problem, and the effect you observed. Remove confidential design data from the files you attach.
+
+## Supported versions
+
+Security fixes are made for the latest 1.x version only. Earlier 0.x development versions are not
+supported. No response time or remediation is guaranteed.
+
+## Scope
+
+AMSForge compiles and runs models and testbenches with external tools. Treat models, testbenches and
+project configurations from others as untrusted code, and run them in an isolated environment.
+Report problems in ngspice, OpenVAF or other dependencies to those projects, unless an AMSForge
+patch or its use of the tool causes them.

@@ -718,9 +718,8 @@ implemented. The 1.0.0 release gate is prepared (ADR-047): 1.0.0 is the first pu
 release notes and checklist name the candidate, `tests/compat` and a real-tool loop gate are required
 qualification stages. The version is bumped to 1.0.0 and the full qualification, including the
 physical profiles, passed on `021844a`. The owner actions in
-[the release checklist](release/CHECKLIST.md) (license evidence, private vulnerability
-reporting, publication authorization, public CI) and the qualification of the exact snapshot commit
-that is published remain.
+[the release checklist](release/CHECKLIST.md) (license evidence, final
+release authorization, public CI) and the qualification of the exact commit that is released remain.
 
 ### Dependencies
 

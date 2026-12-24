@@ -11,14 +11,13 @@ open-source analog and discrete-event simulation infrastructure.
 > are mapped to qualification evidence in the
 > [final MVP record](docs/acceptance/v04-mvp.md). Docker and Podman development
 > and CI profiles pass the installed headless workflow with pinned dependencies.
-> The first public release is planned as `1.0.0` (GitHub source release, wheel/sdist, and
-> public CI). The 1.0.0 documentation is in
-> [docs/releases/1.0.0.md](docs/releases/1.0.0.md); publication and its public
-> CI gate are not yet complete.
+> The first public release is `1.0.0` (GitHub source release, wheel and sdist); see the
+> [release notes](docs/releases/1.0.0.md). It is available once the
+> [GitHub Releases page](https://github.com/Nexplico-Ltd/AMSForge/releases) lists it.
 
 For a clean installed package example, test setup, and version limitations,
-see [Installation](docs/INSTALLATION.md). Security reporting readiness is
-tracked in [SECURITY.md](SECURITY.md).
+see [Installation](docs/INSTALLATION.md). To report a
+vulnerability, see [SECURITY.md](SECURITY.md).
 
 For a clean checkout on another machine and post-MVP work, see the
 [development handoff](docs/DEVELOPMENT_HANDOFF.md).
@@ -583,7 +582,7 @@ Historical adapted LPF and closed-loop measurements are preserved in
 [the LPF acceptance record](docs/acceptance/cp-pll-lpf-ddt.md) and
 [the closed-loop acceptance record](docs/acceptance/cp-pll-adapted-closed-loop.md).
 They do not establish unchanged upstream execution or noise equivalence.
-Public refs still require review of historical copied models before publication.
+The public repository contains no copied models and no history that held them.
 
 ### Explicit source projects
 

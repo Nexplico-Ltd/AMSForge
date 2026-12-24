@@ -149,7 +149,7 @@ recorded or the initial public scope excludes affected history. No repository
 visibility change, history rewrite, or release publication accompanies this
 source-scope change.
 
-## Initial public snapshot (prepared, not published)
+## Initial public snapshot
 
 The public-ref rights finding can be resolved without rights evidence by publishing an initial source
 snapshot that excludes affected history: one parentless commit of the current tree, which already
@@ -234,3 +234,13 @@ Open before publication:
 5. Resolved 2026-12-24: by the owner's decision, local home and mount paths in five historical documents
    are replaced with placeholders such as `<amsforge-checkout>`; no result, hash or measurement changed.
    `tests/release/test_local_paths.py` rejects new ones. The design notes stay in the snapshot.
+
+## Publication of the source repository (2026-12-24)
+
+With the owner's authorization, `Nexplico-Ltd/AMSForge` was made public with one commit,
+`a1dfd9791c5e3e946682e1041f8ea778304a715e` (tree `e9df795f4651b0769d8fb7f4e053b7a1043eebeb`), after the
+snapshot verification and a clean Gitleaks scan. The tree equals development commit `6445b28`. CI passed on
+both commits before the change of visibility (runs 51600199054 and 51600065753).
+Private vulnerability reporting was then enabled; the GitHub API reports it as enabled, and the public
+Security page shows the report link while signed out. `SECURITY.md` names that route.
+No version tag, wheel or sdist is released by this step.

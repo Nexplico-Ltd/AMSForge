@@ -16,8 +16,8 @@ surface, gives each one a tier, and is enforced by the tests in `tests/compat/`.
 - **Package.** `MAJOR.MINOR.PATCH`. A breaking change to any stable surface needs a new MAJOR.
   A new stable surface (a command, an option, an optional field, a new stable schema minor) is a
   MINOR change. Fixes that keep every stable surface are PATCH. Provisional and internal surfaces
-  never force a MAJOR. The package version in the tree is 1.0.0, whose publication is pending;
-  this policy defines what 1.0.0 promises.
+  never force a MAJOR. This policy defines what 1.0.0 and the later 1.x versions
+  promise.
 - **Schemas.** `schema_version` is `"MAJOR.MINOR"`. Writers emit exactly the version their
   document names. `state.json` of the harness has no `schema_version` of its own and is covered by
   the `harness-output` row.
