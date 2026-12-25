@@ -15,8 +15,8 @@ default. Python and hybrid execution backends are frozen references. New
 execution features and performance work target Rust; the Python compiler, CLI,
 saved-artifact readers and independent verification remain actively supported.
 See [reference backend archive](REFERENCE_BACKEND_ARCHIVE.md) for preserved
-source, explicit reference selectors and adoption evidence. M4.1 publication
-gates remain pending; v0.8 integration remains planned.
+source, explicit reference selectors and adoption evidence. The M4.1
+publication gates closed with release 1.0.0; v0.8 integration remains planned.
 
 ## Phase 0 — Repository and Specifications
 
@@ -707,7 +707,7 @@ and qualification. A newer manual is not proof of installed API availability.
 
 ## v1.0 — Stable Engineering Workflow
 
-**Status:** In progress. All four parts are implemented. The first part, `amsforge check` for pure-analog transient runs
+**Status:** Released as 1.0.0. All four parts are implemented. The first part, `amsforge check` for pure-analog transient runs
 (see [Spec Check](SPEC_CHECK.md) and ADR-043), is implemented. The loop contract (`--format envelope` on the loop commands, a diagnostic code
 registry and a stability policy; see [Loop Contract](LOOP_CONTRACT.md) and ADR-044) is implemented.
 The agent skill (the `amsforge-harness` skill with its lock-enforcing helper, packaged skills and
@@ -716,10 +716,10 @@ The compatibility policy (tiers, version and deprecation rules, a registry of ev
 surface and the `tests/compat` enforcement; see [Compatibility](COMPATIBILITY.md) and ADR-046) is
 implemented. The 1.0.0 release gate is prepared (ADR-047): 1.0.0 is the first public release, the
 release notes and checklist name the candidate, `tests/compat` and a real-tool loop gate are required
-qualification stages. The version is bumped to 1.0.0 and the full qualification, including the
-physical profiles, passed on `021844a`. The owner actions in
-[the release checklist](release/CHECKLIST.md) (license evidence, final
-release authorization, public CI) and the qualification of the exact commit that is released remain.
+qualification stages. Version 1.0.0 was released on 2026-12-25 from public commit `ddeb4a7`, on
+which the full qualification, including the physical profiles, and public CI passed. The evidence is in
+[the release checklist](release/CHECKLIST.md). License evidence for the pinned tool image is deferred
+until an image is distributed; 1.0.0 distributes none.
 
 ### Dependencies
 
@@ -767,7 +767,7 @@ M3 / v0.3 synchronization acceptance is complete at implementation revision
 See `acceptance/m3-3.md` for identities, artifact hashes, and limitations.
 At this earlier checkpoint, M4 / v0.4 was next. It is now accepted, and later
 runtime work has reached ADR-036 Rust default adoption. M4.1 public release
-readiness remains pending independently of that development progress.
+readiness was completed later, with release 1.0.0.
 
 ## CP-PLL LPF Compatibility Checkpoint (toward M4)
 
@@ -807,10 +807,10 @@ repaired with explicit user approval; the original bundle is archived.
 [Final CDR qualification](acceptance/cdr-clock-crossing.md) establishes
 repeat/refinement and six-family correlation at unchanged numerical limits.
 
-Proceed with the M4.1 deliverables above: publication and redistribution
-review, installation/release documentation, release versioning and public CI.
-Develop the initial v0.5 diagnostic skill increment in parallel while those
-publication gates remain pending.
+The M4.1 deliverables above (publication and redistribution review,
+installation/release documentation, release versioning and public CI) were
+completed with release 1.0.0. The initial v0.5 diagnostic skill increment was
+developed in parallel.
 The CP-PLL checkpoint remains supporting compatibility evidence; original
 upstream execution and noise equivalence are separate work. A portable setup
 and handoff are in [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md).

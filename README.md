@@ -691,5 +691,5 @@ compatibility policy and comparison results.
 
 The owner accepted the development comparison for adoption; it is not an
 official performance qualification. Historical failed gates remain recorded,
-M7.2 remains unaccepted, and M4.1 publication gates remain pending. This worker
+M7.2 remains unaccepted. This worker
 migration does not qualify the separate planned v0.8 XSPICE model mappings.

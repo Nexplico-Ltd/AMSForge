@@ -1,5 +1,6 @@
 # Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
 # 2.0. See LICENSE and NOTICE in the project root.
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,10 +16,19 @@ def test_adr_047_records_the_release_gate():
         assert text in section, text
 
 
-def test_roadmap_says_the_gate_is_prepared_without_claiming_publication():
+def test_roadmap_release_claim_names_the_recorded_evidence():
     roadmap = read("docs/ROADMAP.md").split("## v1.0 — Stable Engineering Workflow")[1].split("## M3.3")[0]
-    assert "release gate" in roadmap.lower() and "owner actions" in roadmap.lower()
-    assert "has been released" not in roadmap and "was published" not in roadmap
+    evidence = read("docs/release/CHECKLIST.md").split("## 1.0.0 release evidence")[1].split("\n## ")[0]
+    commit = re.search(r"Released commit: `([0-9a-f]{40})`", evidence).group(1)
+    assert "release gate" in roadmap.lower() and f"public commit `{commit[:7]}`" in roadmap
+    assert "Full qualification: run" in evidence and "Public CI: run" in evidence
+    assert len(re.findall(r"`[0-9a-f]{64}`", evidence)) == 2
+
+
+def test_the_only_open_checklist_item_is_the_deferred_image_evidence():
+    required, deferred = read("docs/release/CHECKLIST.md").split("### Deferred: required before any tool image")
+    assert "- [ ]" not in required
+    assert deferred.count("- [ ]") == 1 and "license evidence for the pinned tool image" in deferred
 
 
 def test_checklist_has_both_sections_and_the_loop_gate():

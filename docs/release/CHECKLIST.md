@@ -10,6 +10,22 @@ qualification on the bump revision, which is the revision that is published. The
 the version from `pyproject.toml`, so the bump needs no workflow edit. Nothing here records a
 release as done unless its evidence is named.
 
+## 1.0.0 release evidence
+
+- Released commit: `ddeb4a76a377be2a476d2c2f29729437e10dc7f7` of `Nexplico-Ltd/AMSForge`, tag `1.0.0`,
+  [GitHub release](https://github.com/Nexplico-Ltd/AMSForge/releases/tag/1.0.0) of 2026-12-25 (UTC).
+- Full qualification: run 51601856793 on that commit (`run_physical=true`), all four stages passed.
+  `packages`: 27 passed. `broad`: 4000 passed, 100 declared optional skips. `profiles`: 28 passed on
+  Docker and Podman, no skips. `validate`: passed.
+- Public CI: run 51601853118 on that commit, passed.
+- Package build identity: Python 3.12.3, Linux x86_64, glibc 2.39.
+- `amsforge-1.0.0-py3-none-any.whl` SHA-256:
+  `2c6827f12b7d95da652697e6a67aee116e8e44f0fce3330ff6ca895feded8978`
+- `amsforge-1.0.0.tar.gz` SHA-256:
+  `b63157fe7baee91e18ec86d6df94228dc2f4d847d7c85947a83d35763ddbb800`
+- After publication, both files were downloaded without credentials and their hashes matched the
+  qualified packages.
+
 ## Agent-verifiable gates
 
 Each gate names the command or test that proves it. An agent may run these and report the exact
@@ -22,21 +38,22 @@ result; it must not mark a gate done when the command was not run.
 - [x] Configure unprivileged pull-request CI and release qualification CI.
 - [x] Document current supported behavior, installation, contribution steps, release scope, and
   known limitations (`tests/release/test_release_docs.py`, `tests/release/test_version_consistency.py`).
-- [ ] Build the wheel and sdist from a clean committed revision, inspect archive members, rebuild a
+- [x] Build the wheel and sdist from a clean committed revision, inspect archive members, rebuild a
   wheel from the sdist and exercise both installed distributions outside the checkout
   (`tests/release/test_packages.py`, `tests/release/test_package_smoke.py`; stage `packages`).
-- [ ] Record package SHA-256 hashes and build/runtime identity.
-- [ ] Pass the full applicable regression with the exact node inventory and recorded skip reasons
+- [x] Record package SHA-256 hashes and build/runtime identity (see the release evidence above).
+- [x] Pass the full applicable regression with the exact node inventory and recorded skip reasons
   (stage `broad`, which requires `tests/compat/`).
-- [ ] Pass the compatibility tests (`tests/compat`): registry scan, frozen fixtures, additive
+- [x] Pass the compatibility tests (`tests/compat`): registry scan, frozen fixtures, additive
   output formats, CLI snapshot.
-- [ ] Pass the real-tool loop gate on every launcher (`tests/container/test_loop_gate.py`, stage
+- [x] Pass the real-tool loop gate on every launcher (`tests/container/test_loop_gate.py`, stage
   `profiles`): correct model passes, wrong model reports `fix_model`, tampered spec reports
   `stop_human`.
-- [ ] Pass the Docker and Podman profile gates on the exact candidate revision (stage `profiles`,
+- [x] Pass the Docker and Podman profile gates on the exact candidate revision (stage `profiles`,
   `run_physical=true`).
-- [ ] Check source archive, wheel, release notes, and repository contents for accidental generated
-  artifacts.
+- [x] Check source archive, wheel, release notes, and repository contents for accidental generated
+  artifacts. The extracted wheel and sdist (470 files) had no bytecode, environment files, private
+  keys or local home paths.
 - [x] Measure fresh public-runner storage, memory, native build time, and both launcher behavior on
   the standard `ubuntu-24.04` runner (the build wrappers record the samples).
   First rehearsal (2026-12-21, run on `a3c42cd`, `run_physical=false`): `packages` passed in 2
@@ -70,44 +87,53 @@ result; it must not mark a gate done when the command was not run.
   `0.4.0`, and the loader requires them to match the AMSForge version. They are now `1.0.0`.
   Full qualification on the bump revision (run 51037989990 on `021844a`, `run_physical=true`): all
   four stages passed, including `validate`. `packages` took about 1.5 minutes, `broad` about 2
-  hours 5 minutes, `profiles` about 57 minutes and `validate` about 25 seconds. The individual
-  items below stay unchecked until the final candidate review covers them.
-- [ ] Pass clean-environment package, supported-example, and test workflows.
-- [ ] Complete incremental review of all release-candidate changes and repeat the history and
-  artifact-aware scans.
+  hours 5 minutes, `profiles` about 57 minutes and `validate` about 25 seconds. The
+  released commit was qualified separately; see the release evidence above.
+- [x] Pass clean-environment package, supported-example, and test workflows (stages `packages`,
+  `broad` and `profiles` on fresh public runners).
+- [x] Complete incremental review of all release-candidate changes and repeat the history and
+  artifact-aware scans. Gitleaks 8.30.1 found no leaks in the public history (two commits), the wheel
+  or the sdist.
 
 ## Owner actions
 
 These need the owner. The agent prepares the procedure and records evidence only when the owner
 supplies it.
 
-- [ ] Confirm the intended public refs and inspect their complete Git history.
+- [x] Confirm the intended public refs and inspect their complete Git history. The public refs are
+  `main` and the tag `1.0.0`, both at the released commit, with two commits of history.
 - [x] Record owner approval to preserve author metadata on `main`.
 - [x] Resolve historical CP-PLL copies for the intended public refs through adequate rights
   evidence or an initial source snapshot excluding affected history; see
   [the publication review](publication-review.md). The owner selected the snapshot built by
   `scripts/release/snapshot.py` and authorized making it public (2026-12-24): commit
   `a1dfd9791c5e3e946682e1041f8ea778304a715e` of `Nexplico-Ltd/AMSForge`. The development repository
-  keeps its history privately as `AMSForge-dev`. The full qualification must still pass on the exact
+  keeps its history privately as `AMSForge-dev`. The full qualification passed on the exact
   commit that is released.
-- [ ] Record actual third-party license evidence for the pinned tool image. Evidence: the license
-  texts and image digest reviewed.
 - [x] Enable GitHub Private Vulnerability Reporting when the repository is public, verify it, and
   replace the pending notice in `SECURITY.md` with the confirmed route and supported-version policy
   (2026-12-24; see [the publication review](publication-review.md)).
-- [ ] Review the final candidate refs, artifact hashes, and qualification evidence; give explicit
-  authorization for publication.
+- [x] Review the final candidate refs, artifact hashes, and qualification evidence; give explicit
+  authorization for publication (2026-12-25).
 - [x] Instruct the version bump to 1.0.0 (one commit; `tests/release/test_version_consistency.py`
   must pass afterwards). The full qualification (`run_physical=true`) must then pass on the bump
   revision; a rehearsal on the earlier revision is not publication evidence.
-- [ ] Publish only the reviewed `main` history, the `1.0.0` release notes, wheel, and sdist. No
+- [x] Publish only the reviewed `main` history, the `1.0.0` release notes, wheel, and sdist. No
   registry image or PyPI publication is in scope.
-- [ ] Run the configured public CI on the published revision and record the successful public
+- [x] Run the configured public CI on the published revision and record the successful public
   workflow evidence.
 
+### Deferred: required before any tool image is distributed
+
+The owner deferred this item on 2026-12-25. Version 1.0.0 distributes no container image; users build
+it themselves from the source repository. It was not completed for 1.0.0.
+
+- [ ] Record actual third-party license evidence for the pinned tool image. Evidence: the license
+  texts and image digest reviewed.
+
 M4.1 is complete only after every required item is checked and all blocking
-findings are resolved. Before publication, report the state as candidate
-readiness with the public gate pending.
+findings are resolved. For 1.0.0 every required item is checked; the deferred item above gates image
+distribution, not this release.
 
 Qualification independently collects the expected pytest node IDs before each
 stage and compares that inventory with its JUnit results. Extra test selection
@@ -142,7 +168,5 @@ subsequently corrected host applicability policy documents every reason and
 adds exact-scope regression tests. The skipped native/ref-generation cases
 also passed in both pinned CI images. Earlier failures are separately retained.
 
-These supporting results do not check off final-source or fresh public-runner
-qualification above. File-level patch and installed-component notice evidence
-is recorded; historical CP-PLL publication scope and confirmed reporting
-are outstanding.
+These supporting results are historical and are not the evidence for the checked items above, which
+rest on the qualification of the released commit.
