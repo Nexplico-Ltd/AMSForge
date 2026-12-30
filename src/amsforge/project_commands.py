@@ -150,11 +150,15 @@ def _artifacts(design,module,config):
                               if isinstance(node,IRAnalogAssignment) and node.value.kind=='idtmod'}
         backend=replace(backend,integrals=tuple(replace(state,origin_id=original_assignments[state.ir_expr_id])
                                              for state in backend.integrals))
+    top_sources={}
+    for alias in design.aliases:
+        if alias.instance_path==(module.name,):top_sources.setdefault(alias.symbol,alias.original_symbol)
     rendered['origin-map.json']=_json({'origins':json.loads(render_ir_json(module))['origins'],
       **(integral_provenance(backend) if backend is not None else {}),
       'symbols':[{'qualified':'.'.join((*a.instance_path,a.original_symbol)),'symbol':a.symbol} for a in design.aliases],
       'backend_names':dict(backend.names) if backend is not None else {},
-      'backend_ports':[{'symbol':symbol,'name':backend.names[symbol],'template_node':f'af_port{i}'}
+      'backend_ports':[{'symbol':symbol,'name':backend.names[symbol],'template_node':f'af_port{i}',
+                        'source':top_sources.get(symbol)}
                        for i,symbol in enumerate(analog.ports)] if analog is not None else []})
     return rendered
 

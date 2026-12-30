@@ -1,0 +1,41 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+module bus_gate(raw, enable, code, status);
+  input logic [4:0] raw;
+  input logic enable;
+  output logic [0:4] code = 0;
+  output integer status = 0;
+  // The parent bus is [4:0], so code[0] drives its bit 4.
+  always @(raw[0] or raw[1] or raw[2] or raw[3] or raw[4] or enable) begin
+    if (enable) begin
+      code[0] = raw[4]; code[1] = raw[3]; code[2] = raw[2]; code[3] = raw[1]; code[4] = raw[0];
+      status = 3;
+    end else begin
+      code[0] = 0; code[1] = 0; code[2] = 0; code[3] = 0; code[4] = 0;
+      status = 0;
+    end
+  end
+endmodule
+
+module vector_bus(bits, out);
+  input [0:4] bits;
+  output out;
+  electrical [0:4] bits;
+  electrical out;
+  logic [4:0] raw = 1, code;
+  logic enable;
+  integer status;
+  real level;
+  bus_gate gate(raw, enable, code, status);
+  analog begin
+    V(out) <+ V(bits[0]) + 2.0*V(bits[1]) + 4.0*V(bits[2]) + 8.0*V(bits[3]) + 16.0*V(bits[4]);
+  end
+  always begin
+    raw[4] = 0; raw[0] = 1;
+    #100 raw[0] = 0; raw[1] = 1;
+    #100 raw[1] = 0; raw[2] = 1;
+    #100 raw[2] = 0; raw[3] = 1;
+    #100 raw[3] = 0; raw[4] = 1;
+    #100 ;
+  end
+endmodule

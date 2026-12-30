@@ -1136,3 +1136,27 @@ toolchain image and copies its tools to the runner (`scripts/release/install_nat
 The CP-PLL acceptance tests therefore give no release evidence.
 
 **Supersedes:** The 0.4.0 release target of M4.1.
+
+## ADR-048 --- Fixed-Width Vectors Are Expanded to Scalars After Parsing
+
+**Date:** 2026-12-30
+
+**Status:** Accepted by the owner (design approved 2026-12-30).
+
+**Decision:** A fixed-width vector is expanded to scalars named `name[index]` directly after parsing,
+left bound first, for both the standalone and the project path. AMS-IR schemas, runtimes and bridge
+semantics stay scalar; a bridge names one bit. Elaboration binds whole vectors from the left bound
+and accepts positional connections. The terminal map is written to `model.cir` for a standalone
+model with vectors, and to `backend_ports[].source` in a project's `origin-map.json`.
+
+**Evidence:** [design](superpowers/specs/2026-12-30-vector-ports-design.md) and
+`tests/integration/test_vector_ports.py`. OpenVAF 23.5.0 rejects vector ranges. `INP2N` in the locked
+ngspice reads at most 20 nodes for one OSDI device. Rejected: vector types in AMS-IR (a new schema in
+every consumer, still expanded for OpenVAF) and expansion only in the backend (bits would be invisible
+to elaboration, bridges and the event runtime).
+
+**Consequences:** Lowering more than 20 electrical ports now fails with `AF6001`, also for scalar
+models, which ngspice rejected later. Models are not split automatically. A write to a discrete bit
+that is not provably 0 or 1 is rejected, because truncation is not modeled. The parser tables changed.
+
+**Supersedes:** Nothing.

@@ -1,0 +1,19 @@
+AMSForge vector bus acceptance
+pre_osdi model.osdi
+.model af_instance af_model
+N1 b0 b1 b2 b3 b4 out af_instance
+Vb0 b0 0 dc 0 external
+Vb1 b1 0 dc 0 external
+Vb2 b2 0 dc 0 external
+Vb3 b3 0 dc 0 external
+Vb4 b4 0 dc 0 external
+Vstatus status 0 dc 0 external
+Rstatus status 0 1k
+Rout out sense 100
+Csense sense 0 100p ic=0
+Vmode drive 0 dc 0 pulse(0 1 40u 1u 1u 10m 20m)
+Rmode drive mode 1k
+Cmode mode 0 1n ic=0
+.options reltol=1e-6 method=gear
+.tran 5u 1m 0 5u
+.end

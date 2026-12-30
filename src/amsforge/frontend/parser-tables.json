@@ -1,17 +1,17 @@
 {
   "format": 1,
-  "grammar_sha256": "17d4a80267de5714add79791a6f1c63988714dd0e577670e6408437fcdb9e538",
+  "grammar_sha256": "0f65264ae398f7014d0b623f7a01885b1a9ce7189b42eb54bdf5d74e8cda8c5f",
   "lark_version": "1.3.1",
   "tables": {
     "compilation_unit": {
-      "canonical_sha256": "351455714ed408720d6227ef122f5ee54ff8e27dbbe56836dd5dd880f2761e61",
+      "canonical_sha256": "af2b9a085edab4e2e40b91ecd9e47f75e6f8737275c29391ceb61788eb22b233",
       "file": "parser-tables-compilation_unit.bin",
-      "sha256": "27dc2b9d2920decd389df1db938b17a8f24c932378c00f4243a400e7b639a2eb"
+      "sha256": "4689793e5d33545e2f193633c6ecd3023aa27600d8e8dc3f921e2102eea42233"
     },
     "start": {
-      "canonical_sha256": "76316d539defc37fbc580b99a7555e923eb3cdbee1b2fe8bc2fe08974111009a",
+      "canonical_sha256": "14b3bbed18ee39f5a7a6f85648cb125d701e18bc7ca64c7f0b1cdae86681a0af",
       "file": "parser-tables-start.bin",
-      "sha256": "087e5b8ac65f140a8d218347199ef9d9863a06436647d700a327aee6672695c4"
+      "sha256": "2a4c73faea580ee8592d605a77715652fea8075b26afba2b4fcc161a89e5e082"
     }
   }
 }

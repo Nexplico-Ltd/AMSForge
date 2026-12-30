@@ -43,6 +43,7 @@ from amsforge.frontend.syntax import (
     ProcessKind,
     AssignmentKind,
 )
+from amsforge.frontend.vectors import expand_vectors
 
 
 @dataclass(frozen=True, slots=True)
@@ -726,6 +727,10 @@ def _build_process(
 
 
 def _analyze_module(module: SyntaxModule, *, mixed: bool = False) -> AnalysisResult:
+    expansion = expand_vectors(module)
+    if expansion.diagnostics:
+        return _parse_failure_result(expansion.diagnostics)
+    module = expansion.module
     scope, found = _collect_symbols(module)
     diagnostics = list(found)
     classified: list[ClassifiedConstruct] = []
@@ -805,8 +810,7 @@ def _analyze_module(module: SyntaxModule, *, mixed: bool = False) -> AnalysisRes
             values = tuple(expression_lookup[item.span] for item in source_exprs if item.span in expression_lookup)
             status, milestone = _aggregate_status(*values)
             if declarator.dimensions:
-                construct = "vector port declaration" if declaration.kind is DeclarationKind.PORT else "array declaration"
-                _support_diagnostic(diagnostics, "AF3004", construct, declarator.span, SupportStatus.UNSUPPORTED)
+                _support_diagnostic(diagnostics, "AF3004", "array declaration", declarator.span, SupportStatus.UNSUPPORTED)
                 status, milestone = SupportStatus.UNSUPPORTED, None
             declarations.append(SemanticStatement(
                 f"declaration:{declaration.data_type}", values, (), (declarator.name,),

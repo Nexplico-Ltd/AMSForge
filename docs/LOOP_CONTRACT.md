@@ -97,11 +97,13 @@ missing. Codes are active unless marked retired.
 | `AF2008` | always process has a path without a positive delay | active |
 | `AF2009` | invalid edge-triggered process | active |
 | `AF2010` | invalid use of `ddt` in an analog process | active |
+| `AF2011` | invalid vector range, index or initializer | active |
 | `AF2100` | hierarchy or elaboration failure | active |
 | `AF3001` | unsupported construct | active |
 | `AF3002` | construct deferred to a later milestone (message names it) | active |
 | `AF3003` | unsupported expression or construct | active |
 | `AF3004` | unsupported event statement or array declaration | active |
+| `AF3005` | unsupported use of a vector | active |
 | `AF4001` | construct invalid in this expression or statement context | active |
 | `AF4002` | statement kind not allowed in this process domain | active |
 | `AF4003` | invalid process kind | active |

@@ -529,6 +529,9 @@ class _AstBuilder(Transformer):
     def named_bindings(self, children: list[Any]) -> tuple[SyntaxNamedBinding, ...]:
         return tuple(children)
 
+    def positional_bindings(self, children: list[Any]) -> tuple[SyntaxNamedBinding, ...]:
+        return tuple(SyntaxNamedBinding(None, item, item.span) for item in children)
+
     def parameter_overrides(self, children: list[Any]) -> tuple:
         return ("overrides", children[0] if children and children[0] is not None else ())
 

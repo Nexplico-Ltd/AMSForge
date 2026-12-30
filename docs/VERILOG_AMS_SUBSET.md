@@ -19,10 +19,28 @@ diagnostics unless explicitly lowered by a future specification
   basic logic/reg-like event state   MVP
   multidimensional complex types     Unsupported initially
 
-Non-ANSI port declarations with a prefix range and indexed references are
-recognized by the parser. The syntax tree keeps the range in written order and
-keeps the source span of each indexed reference. Vector declarations and indexed
-references are reported as unsupported for compilation and simulation.
+### Fixed-width vectors
+
+Ports and internal signals may have one prefix range, for example
+`input [4:0] bits; electrical [4:0] bits;`. After parsing, each vector is expanded
+to scalars named `bits[4]` to `bits[0]`, left bound first (ADR-048).
+
+- The type is `electrical`, or two-state `logic`, `reg`, `bit` or `wire`. States
+  `x` and `z` are not modeled. Discrete ports need a project manifest and carry
+  the type in the port declaration: `input logic [4:0] code;`.
+- Bounds and indices are integer constants without parameters. All declarations
+  of one signal have the same range.
+- A vector is used one bit at a time. A whole vector may only be an instance
+  connection; it binds from the left bound and both widths must be equal.
+- A write to a discrete vector bit must be provably 0 or 1: a 0 or 1 literal,
+  another vector bit, or `&`, `|` and `^` of these. Use `if` for a condition.
+- A discrete vector may have an integer constant initializer. The right bound is
+  the least significant bit.
+- Instance connections are all named or all positional, in declared port order.
+- One model has at most 20 electrical terminals, the limit of the locked ngspice.
+
+Part selects, variable indices, whole-vector expressions, parameterized ranges,
+unpacked arrays and indexed references to scalars are unsupported and reported.
 
 ## 2. Analog
 

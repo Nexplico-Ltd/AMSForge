@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.1",
+  "module": "vector_bus",
+  "bridges": {
+    "a2d": [
+      {
+        "id": "enable",
+        "target": "enable",
+        "channel": "enable",
+        "quantity": "voltage",
+        "threshold": 0.5,
+        "hysteresis": 0.02,
+        "edge_direction": "both",
+        "encoding": "binary"
+      }
+    ],
+    "d2a": [
+      {
+        "id": "b0",
+        "source": "code[0]",
+        "channel": "b0",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.0
+          ]
+        ],
+        "update": "ideal"
+      },
+      {
+        "id": "b1",
+        "source": "code[1]",
+        "channel": "b1",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.0
+          ]
+        ],
+        "update": "ideal"
+      },
+      {
+        "id": "b2",
+        "source": "code[2]",
+        "channel": "b2",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.0
+          ]
+        ],
+        "update": "ideal"
+      },
+      {
+        "id": "b3",
+        "source": "code[3]",
+        "channel": "b3",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.0
+          ]
+        ],
+        "update": "ideal"
+      },
+      {
+        "id": "b4",
+        "source": "code[4]",
+        "channel": "b4",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.0
+          ]
+        ],
+        "update": "ideal"
+      },
+      {
+        "id": "status",
+        "source": "status",
+        "channel": "status",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            3,
+            0.5
+          ]
+        ],
+        "update": "ideal"
+      }
+    ],
+    "sampled_real": [
+      {
+        "id": "level",
+        "target": "level",
+        "channel": "level",
+        "quantity": "voltage",
+        "encoding": "real",
+        "sample": "arrival_snapshot"
+      }
+    ]
+  },
+  "runtime": {
+    "tick_period_seconds": {
+      "numerator": 1,
+      "denominator": 1000000
+    }
+  },
+  "backends": {
+    "ngspice": {
+      "a2d": [
+        {
+          "channel": "enable",
+          "node": "mode"
+        }
+      ],
+      "d2a": [
+        {
+          "channel": "b0",
+          "source_name": "Vb0",
+          "source_kind": "voltage"
+        },
+        {
+          "channel": "b1",
+          "source_name": "Vb1",
+          "source_kind": "voltage"
+        },
+        {
+          "channel": "b2",
+          "source_name": "Vb2",
+          "source_kind": "voltage"
+        },
+        {
+          "channel": "b3",
+          "source_name": "Vb3",
+          "source_kind": "voltage"
+        },
+        {
+          "channel": "b4",
+          "source_name": "Vb4",
+          "source_kind": "voltage"
+        },
+        {
+          "channel": "status",
+          "source_name": "Vstatus",
+          "source_kind": "voltage"
+        }
+      ],
+      "max_step_seconds": {
+        "numerator": 1,
+        "denominator": 200000
+      },
+      "wall_timeout_seconds": 30,
+      "sampled_real": [
+        {
+          "channel": "level",
+          "node": "sense"
+        }
+      ]
+    }
+  }
+}

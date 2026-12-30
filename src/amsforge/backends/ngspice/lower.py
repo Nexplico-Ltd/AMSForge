@@ -16,6 +16,8 @@ _UNARY_OPERATORS = frozenset({"+", "-", "!"})
 _BINARY_OPERATORS = frozenset({
     "+", "-", "*", "/", "%", "**", "==", "!=", "<", "<=", ">", ">=", "&&", "||",
 })
+# INP2N in the locked ngspice reads at most this many nodes for one OSDI device.
+MAX_DEVICE_TERMINALS = 20
 _OPERAND_KINDS = frozenset({"literal", "unary", "binary", "conditional", "probe_v", "probe_i", "transition", "ddt", "idtmod"})
 
 
@@ -117,6 +119,12 @@ def _lower_process(item: IRProcess, names: Mapping[str, str]) -> tuple[BackendSt
 def lower_ngspice(module: IRModule) -> BackendModule:
     """Lower validated analog IR into immutable backend-only records."""
     context = prepare_backend(module)
+    if len(module.ports) > MAX_DEVICE_TERMINALS:
+        first = module.ports[MAX_DEVICE_TERMINALS]
+        span = next(item.span for item in module.declarations if item.name == first)
+        raise BackendLoweringError(
+            f"model needs {len(module.ports)} terminals but ngspice binds at most "
+            f"{MAX_DEVICE_TERMINALS} to one device", span)
     ordered_parameters = iter(_parameter_order(module.declarations))
     declaration_order = tuple(
         next(ordered_parameters) if item.kind == "parameter" else item

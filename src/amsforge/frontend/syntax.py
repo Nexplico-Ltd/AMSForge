@@ -209,7 +209,7 @@ SyntaxStatement = (
 
 @dataclass(frozen=True, slots=True)
 class SyntaxNamedBinding:
-    name: str
+    name: str | None  # None marks a positional connection.
     value: SyntaxExpression
     span: SourceSpan
 

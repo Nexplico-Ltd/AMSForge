@@ -85,6 +85,9 @@ def render_veriloga(module: BackendModule) -> str:
 def render_netlist(module: BackendModule) -> str:
     """Render an inspectable ngspice/OpenVAF OSDI integration template."""
     lines = ["AMSForge OSDI template", ".model af_instance af_model"]
+    sources = {backend: source for source, backend in module.names.items()}
+    if any("[" in sources.get(port, "") for port in module.ports):
+        lines += [f"* af_port{index} {port} {sources[port]}" for index, port in enumerate(module.ports)]
     if module.ports:
         nodes = " ".join(f"af_port{index}" for index in range(len(module.ports)))
         lines.append(f"N1 {nodes} af_instance")

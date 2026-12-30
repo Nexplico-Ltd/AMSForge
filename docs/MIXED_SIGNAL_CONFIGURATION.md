@@ -206,3 +206,9 @@ Unproven electrical inputs, current probes, and derivatives outside that state
 barrier are conservatively refused before tool loading. This can reject safe
 models whose independence would require additional topology/state proof; it
 does not add analog reevaluation or infer an approximate event.
+
+## Vector signals
+
+A bridge connects one bit. Name it as in the source, for example `"target": "code[3]"` or, inside an
+instance, `"source": "top.gate.code[0]"`. Every bit needs its own bridge, channel and endpoint. A
+vector that drives D2A bridges needs an initial value, such as `logic [4:0] code = 0;`.

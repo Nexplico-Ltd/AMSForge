@@ -41,7 +41,7 @@ def test_empty_override_and_connection_lists():
 
 
 @pytest.mark.parametrize("body", [
-    'child u(a);', 'child #(2) u();', 'child u[2:0]();',
+    'child u(a, .b(c));', 'child u(a,,b);', 'child #(2) u();', 'child u[2:0]();',
     'generate child u(); endgenerate',
 ])
 def test_unsupported_instance_forms_fail_explicitly(body):

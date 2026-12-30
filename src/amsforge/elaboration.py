@@ -17,6 +17,7 @@ from amsforge.frontend.syntax import (
     SyntaxConditional, SyntaxContribution, SyntaxDeclaration, SyntaxDeclarator,
     SyntaxIndexedReference, SyntaxLiteral, SyntaxModule, SyntaxReference, SyntaxUnary,
 )
+from amsforge.frontend.vectors import Vector, VectorError, VectorExpansion, expand_vectors, select_bit
 from amsforge.project import CapturedSource, ProjectInput
 
 
@@ -178,6 +179,55 @@ class _Elaborator:
         self.parents: dict[tuple, tuple] = {}
         self.order: dict[tuple, int] = {}
 
+    def connect(self, module: SyntaxModule, own: VectorExpansion,
+                targets: dict[str, tuple[SyntaxModule, VectorExpansion]]) -> SyntaxModule:
+        """Resolve positional connections and bind whole vectors bit by bit, left bound first."""
+        def bits(child, binding, port: str, vector: Vector | None):
+            value = binding.value
+            if isinstance(value, SyntaxIndexedReference) and value.reference.name in own.vectors:
+                source = own.vectors[value.reference.name]
+                name = select_bit(source, value.indices, value.span)
+                if vector is None and source.discrete:
+                    directions = {d.port_direction for d in targets[child.module_name][0].declarations
+                                  if d.port_direction is not None and any(i.name == port for i in d.declarators)}
+                    if PortDirection.INPUT not in directions:
+                        raise _Failure("a scalar output cannot drive a discrete vector bit", binding.span)
+                names = (name,)
+            elif isinstance(value, SyntaxReference) and value.name in own.vectors:
+                names = own.vectors[value.name].bits
+                if vector is None:
+                    raise _Failure(f"vector '{value.name}' cannot connect to scalar port '{port}'", binding.span)
+            else:
+                names = None
+            if vector is None:
+                return (replace(binding, name=port, value=SyntaxReference(names[0], value.span)),) if names else (
+                    replace(binding, name=port),)
+            if names is None or not isinstance(value, SyntaxReference):
+                raise _Failure(f"vector port '{port}' requires a whole vector connection", binding.span)
+            if len(names) != len(vector.bits):
+                raise _Failure(f"vector port '{port}' has {len(vector.bits)} bits but the connection has {len(names)}",
+                               binding.span)
+            if own.vectors[value.name].discrete != vector.discrete:
+                raise _Failure("port connection type mismatch", binding.span)
+            return tuple(replace(binding, name=bit, value=SyntaxReference(name, value.span))
+                         for bit, name in zip(vector.bits, names))
+
+        instances = []
+        for child in module.instances:
+            if child.module_name not in targets:
+                raise _Failure(f"unresolved module '{child.module_name}'", child.span)
+            target, expansion = targets[child.module_name]
+            connections = []
+            if len(child.connections) > len(target.ports) and child.connections[0].name is None:
+                raise _Failure("too many positional connections", child.connections[len(target.ports)].span)
+            for index, binding in enumerate(child.connections):
+                port = target.ports[index] if binding.name is None else binding.name
+                if port not in target.ports:
+                    raise _Failure(f"unknown port '{port}'", binding.span)
+                connections.extend(bits(child, binding, port, expansion.vectors.get(port)))
+            instances.append(replace(child, connections=tuple(connections)))
+        return replace(module, instances=tuple(instances))
+
     def find(self, key):
         parent = self.parents[key]
         if parent != key:
@@ -201,8 +251,7 @@ class _Elaborator:
         for decl in module.declarations:
             for d in decl.declarators:
                 if d.dimensions:
-                    kind = "vector port" if decl.kind is DeclarationKind.PORT else "array"
-                    raise _Failure(f"{kind} declarations are unsupported", d.span)
+                    raise _Failure("array declarations are unsupported", d.span)
         for symbol in symbols.values():
             if symbol.kind == "port_header" or symbol.value_type is ValueType.UNKNOWN:
                 raise _Failure("port requires an explicit scalar type or electrical declaration", symbol.span)
@@ -290,6 +339,12 @@ class _Elaborator:
                 if module.name in self.modules:
                     raise _Failure(f"duplicate module '{module.name}'", module.span)
                 self.modules[module.name] = module
+        parsed_modules = {name: (module, expand_vectors(module)) for name, module in self.modules.items()}
+        for _, expansion in parsed_modules.values():
+            if expansion.diagnostics:
+                return ElaboratedDesign(None, (), self.project.sources, expansion.diagnostics)
+        for name, (_, expansion) in parsed_modules.items():
+            self.modules[name] = self.connect(expansion.module, expansion, parsed_modules)
         for module in self.modules.values():
             self.validate_module(module)
         if self.project.top not in self.modules:
@@ -423,5 +478,5 @@ class _Elaborator:
 def elaborate_project(project: ProjectInput) -> ElaboratedDesign:
     try:
         return _Elaborator(project).run()
-    except _Failure as error:
+    except (_Failure, VectorError) as error:
         return ElaboratedDesign(None, (), project.sources, (error.diagnostic,))

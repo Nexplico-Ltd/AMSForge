@@ -24,12 +24,12 @@ def values(design):
 
 
 @pytest.mark.parametrize(("body", "diagnostic", "spelling"), [
-    ("input [4:0] bus; electrical [4:0] bus, out;",
-     "vector port declarations are unsupported", "bus"),
+    ("input bus; output out; electrical bus, out; integer a[1:0];",
+     "array declarations are unsupported", "a[1:0]"),
     ("input bus; output out; electrical bus, out; analog begin V(out) <+ V(bus[0]); end",
      "indexed references are unsupported", "bus[0]"),
 ])
-def test_project_reports_unsupported_vector_construct(tmp_path, body, diagnostic, spelling):
+def test_project_reports_unsupported_indexed_construct(tmp_path, body, diagnostic, spelling):
     source = f"module top(bus, out); {body} endmodule"
     design = build(tmp_path, source)
     assert design.module is None
