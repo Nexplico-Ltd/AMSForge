@@ -2,7 +2,9 @@
 # 2.0. See LICENSE and NOTICE in the project root.
 """Vector ports through real OpenVAF and ngspice."""
 from fractions import Fraction
+import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 
@@ -49,10 +51,20 @@ def test_one_hot_stimulus_selects_each_bit(tmp_path, bounds, order):
         assert (low, high) == pytest.approx(expected, abs=1e-6)
 
 
-def test_discrete_bus_drives_electrical_vector_through_bridges(tmp_path):
+def _require_backend(backend):
+    if backend == "rust-hybrid" and importlib.util.find_spec("amsforge_rust_runtime") is None:
+        pytest.skip("requires the Rust runtime wheel")
+    if backend == "rust-native" and not (
+            os.environ.get("AMSFORGE_NATIVE_COSIM_WORKER") or shutil.which("amsforge-cosim-worker")):
+        pytest.skip("requires the native cosim worker")
+
+
+@pytest.mark.parametrize("backend", ["python", "rust-hybrid", "rust-native"])
+def test_discrete_bus_drives_electrical_vector_through_bridges(tmp_path, backend):
+    _require_backend(backend)
     base, output = FIXTURES / "vector_bus", tmp_path / "run"
     assert main(["simulate", "--project", f"{base}.json", "--bridges", f"{base}.bridges.json",
-                 "--testbench", f"{base}.cir", "--cosim-backend", "python", "--event-engine", "python",
+                 "--testbench", f"{base}.cir", "--cosim-backend", backend,
                  "--until-tick", "600", "--output-dir", str(output)]) == 0
 
     def records(name):
