@@ -144,6 +144,13 @@ class SyntaxReference:
 
 
 @dataclass(frozen=True, slots=True)
+class SyntaxIndexedReference:
+    reference: SyntaxReference
+    indices: tuple[SyntaxExpression, ...]
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
 class SyntaxLiteral:
     value: int | float | str
     span: SourceSpan
@@ -188,6 +195,7 @@ class SyntaxEvent:
 SyntaxExpression = (
     SyntaxCall
     | SyntaxReference
+    | SyntaxIndexedReference
     | SyntaxLiteral
     | SyntaxUnary
     | SyntaxBinary

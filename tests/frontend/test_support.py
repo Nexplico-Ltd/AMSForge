@@ -447,3 +447,26 @@ def test_preflight_addendum_constructs_are_never_silently_lost(label, source, co
         assert any(construct in item for item in retained), f"{label}: {retained}"
     if label in {"user function", "user task", "discipline", "nature", "connectmodule", "complex", "SystemVerilog class", "SystemVerilog interface"}:
         assert analysis.semantic_module.support_status in {SupportStatus.UNSUPPORTED, SupportStatus.INVALID}
+
+
+@pytest.mark.parametrize(("body", "construct"), [
+    ("case (c) i[0]: n = 1; endcase", "indexed reference"),
+    ("case (c) {i, c}: n = 1; endcase", "concatenation"),
+    ("case (c) 0: n = 1; 1, i[0]: n = 2; default: n = 3; endcase", "indexed reference"),
+    ("if (c) case (c) i[0]: n = 1; endcase", "indexed reference"),
+])
+def test_unsupported_case_label_makes_the_module_unsupported(body, construct):
+    result = analyze_text(f"module m; integer c, i, n; initial {body} endmodule")
+    assert [item.construct for item in result.diagnostics] == [construct]
+    process = result.semantic_module.processes[0]
+    assert process.statements[0].support_status is SupportStatus.UNSUPPORTED
+    assert process.support_status is SupportStatus.UNSUPPORTED
+    assert result.semantic_module.support_status is SupportStatus.UNSUPPORTED
+
+
+def test_supported_case_labels_keep_the_module_supported():
+    result = analyze_text(
+        "module m; integer c, i, n; initial case (c) 0, i: n = 1; default: n = 2; endcase endmodule"
+    )
+    assert not result.diagnostics
+    assert result.semantic_module.support_status is SupportStatus.SUPPORTED

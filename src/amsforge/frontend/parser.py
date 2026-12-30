@@ -53,6 +53,7 @@ from amsforge.frontend.syntax import (
     SyntaxNamedBinding,
     SyntaxProcess,
     SyntaxReference,
+    SyntaxIndexedReference,
     SyntaxStatement,
     SyntaxUnary,
 )
@@ -154,7 +155,7 @@ class _AstBuilder(Transformer):
         dimensions: list[SyntaxExpression] = []
         initializer = None
         for item in children[1:]:
-            if isinstance(item, (SyntaxBinary, SyntaxLiteral, SyntaxReference, SyntaxCall,
+            if isinstance(item, (SyntaxBinary, SyntaxLiteral, SyntaxReference, SyntaxIndexedReference, SyntaxCall,
                                  SyntaxUnary, SyntaxConditional)):
                 if initializer is None and isinstance(item, SyntaxBinary) and item.operator == ":":
                     dimensions.append(item)
@@ -297,33 +298,27 @@ class _AstBuilder(Transformer):
 
     @v_args(meta=True)
     def assignment(self, meta: Any, children: list[Any]) -> SyntaxAssignment:
-        target_name = str(children[0])
-        operator_index = next(i for i, child in enumerate(children) if child in ("=", "<="))
-        target_span = self._span_from(children[:operator_index])
-        indices = tuple(children[1:operator_index])
-        if indices:
-            close_offset: int | None = None
-            suffix_start = indices[-1].span.end.offset
-            suffix = self.source[suffix_start:int(meta.end_pos)]
-            for match in re.finditer(r"/\*[\s\S]*?\*/|//[^\n]*|\]", suffix):
-                if match.group() == "]":
-                    close_offset = suffix_start + match.end()
-                    break
-            if close_offset is not None:
-                prefix = self.source[:close_offset]
-                line = prefix.count("\n") + 1
-                column = len(prefix.rsplit("\n", 1)[-1]) + 1
-                target_span = SourceSpan(
-                    self.path, target_span.start,
-                    SourcePosition(close_offset, line, column),
-                )
-        target = SyntaxReference(target_name, target_span)
-        assignment_kind = AssignmentKind.NONBLOCKING if children[operator_index] == "<=" else AssignmentKind.BLOCKING
+        reference, operator, *rhs = children
+        if isinstance(reference, SyntaxIndexedReference):
+            target = replace(reference.reference, span=reference.span)
+            indices = reference.indices
+        else:
+            target = reference
+            indices = ()
+        assignment_kind = AssignmentKind.NONBLOCKING if operator == "<=" else AssignmentKind.BLOCKING
         return SyntaxAssignment(
-            target, children[-1], assignment_kind,
-            children[operator_index+1][1] if isinstance(children[operator_index+1],tuple) else None,
+            target, rhs[-1], assignment_kind,
+            rhs[0][1] if isinstance(rhs[0], tuple) else None,
             self._rule_span(meta), indices,
         )
+
+    @v_args(meta=True)
+    def reference(self, meta: Any, children: list[Any]) -> SyntaxReference | SyntaxIndexedReference:
+        name, *indices = children
+        reference = SyntaxReference(str(name), _token_span(self.path, name))
+        if not indices:
+            return reference
+        return SyntaxIndexedReference(reference, tuple(indices), self._rule_span(meta))
 
     def assignment_delay(self, children: list[Any]):
         return ("assignment_delay", children[0])

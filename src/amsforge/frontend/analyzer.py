@@ -35,6 +35,7 @@ from amsforge.frontend.syntax import (
     SyntaxLiteral,
     SyntaxModule,
     SyntaxReference,
+    SyntaxIndexedReference,
     SyntaxContribution,
     SyntaxUnary,
     SyntaxConstruct,
@@ -131,6 +132,8 @@ def _collect_symbols(module: SyntaxModule) -> tuple[Scope, tuple[Diagnostic, ...
 
 
 def _children(expression: SyntaxExpression) -> tuple[SyntaxExpression, ...]:
+    if isinstance(expression, SyntaxIndexedReference):
+        return (expression.reference, *expression.indices)
     if isinstance(expression, SyntaxUnary):
         return (expression.operand,)
     if isinstance(expression, SyntaxBinary):
@@ -202,6 +205,9 @@ def _analyze_expression(
             domain = operands[0].domain
     elif isinstance(expression, SyntaxConcatenation):
         kind = "concatenation"
+    elif isinstance(expression, SyntaxIndexedReference):
+        kind = "indexed reference"
+        value_type, domain = operands[0].value_type, operands[0].domain
     elif isinstance(expression, SyntaxUnary):
         kind = "unary"
         operand = operands[0]
@@ -357,9 +363,9 @@ def _classify_expression(
             status, milestone = SupportStatus.INVALID, None
         elif _STATUS_PRIORITY[decision.status] > _STATUS_PRIORITY[status]:
             status, milestone = decision.status, decision.target_milestone
-    elif expression.kind == "concatenation":
+    elif expression.kind in {"concatenation", "indexed reference"}:
         _support_diagnostic(
-            diagnostics, "AF3003", "concatenation", expression.span,
+            diagnostics, "AF3003", expression.kind, expression.span,
             SupportStatus.UNSUPPORTED,
         )
         if _STATUS_PRIORITY[SupportStatus.UNSUPPORTED] > _STATUS_PRIORITY[status]:
@@ -540,6 +546,10 @@ def _build_statements(
         statuses.extend(
             (child.support_status, child.target_milestone)
             for case_item in case_items for child in case_item.statements
+        )
+        statuses.extend(
+            (label.support_status, label.target_milestone)
+            for case_item in case_items for label in case_item.labels or ()
         )
         status = max((item[0] for item in statuses), key=_STATUS_PRIORITY.get)
         milestone = next((item[1] for item in statuses if item[0] is SupportStatus.DEFERRED), None)
@@ -795,7 +805,8 @@ def _analyze_module(module: SyntaxModule, *, mixed: bool = False) -> AnalysisRes
             values = tuple(expression_lookup[item.span] for item in source_exprs if item.span in expression_lookup)
             status, milestone = _aggregate_status(*values)
             if declarator.dimensions:
-                _support_diagnostic(diagnostics, "AF3004", "array declaration", declarator.span, SupportStatus.UNSUPPORTED)
+                construct = "vector port declaration" if declaration.kind is DeclarationKind.PORT else "array declaration"
+                _support_diagnostic(diagnostics, "AF3004", construct, declarator.span, SupportStatus.UNSUPPORTED)
                 status, milestone = SupportStatus.UNSUPPORTED, None
             declarations.append(SemanticStatement(
                 f"declaration:{declaration.data_type}", values, (), (declarator.name,),

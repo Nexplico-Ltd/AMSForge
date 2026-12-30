@@ -15,7 +15,7 @@ from amsforge.frontend.source import SourceSpan
 from amsforge.frontend.syntax import (
     DeclarationKind, PortDirection, SyntaxAssignment, SyntaxBinary,
     SyntaxConditional, SyntaxContribution, SyntaxDeclaration, SyntaxDeclarator,
-    SyntaxLiteral, SyntaxModule, SyntaxReference, SyntaxUnary,
+    SyntaxIndexedReference, SyntaxLiteral, SyntaxModule, SyntaxReference, SyntaxUnary,
 )
 from amsforge.project import CapturedSource, ProjectInput
 
@@ -201,7 +201,8 @@ class _Elaborator:
         for decl in module.declarations:
             for d in decl.declarators:
                 if d.dimensions:
-                    raise _Failure("array declarations are unsupported", d.span)
+                    kind = "vector port" if decl.kind is DeclarationKind.PORT else "array"
+                    raise _Failure(f"{kind} declarations are unsupported", d.span)
         for symbol in symbols.values():
             if symbol.kind == "port_header" or symbol.value_type is ValueType.UNKNOWN:
                 raise _Failure("port requires an explicit scalar type or electrical declaration", symbol.span)
@@ -210,8 +211,12 @@ class _Elaborator:
             if symbol.port_direction is PortDirection.INOUT and symbol.domain is not Domain.ANALOG:
                 raise _Failure("event inout ports are unsupported", symbol.span)
         for node in _walk(module):
+            if isinstance(node, SyntaxIndexedReference):
+                raise _Failure("indexed references are unsupported", node.span)
             if isinstance(node, SyntaxReference) and node.name not in symbols:
                 raise _Failure(f"undefined symbol '{node.name}'", node.span)
+        # Every reference is resolved above, so write targets can be looked up directly.
+        for node in _walk(module):
             if isinstance(node, SyntaxContribution):
                 for ref in _walk(node.target):
                     if isinstance(ref, SyntaxReference) and symbols[ref.name].port_direction is PortDirection.INPUT:

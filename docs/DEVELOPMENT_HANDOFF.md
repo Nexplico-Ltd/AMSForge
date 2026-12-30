@@ -97,7 +97,7 @@ On the other machine, create a fresh checkout and confirm its revision and
 clean working tree:
 
 ```sh
-git clone git@github.com:Nexplico-Ltd/AMSForge.git
+git clone git@github.com:Nexplico-Ltd/AMSForge-dev.git AMSForge
 cd AMSForge
 git switch main
 git pull --ff-only origin main

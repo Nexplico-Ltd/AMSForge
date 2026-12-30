@@ -19,6 +19,11 @@ diagnostics unless explicitly lowered by a future specification
   basic logic/reg-like event state   MVP
   multidimensional complex types     Unsupported initially
 
+Non-ANSI port declarations with a prefix range and indexed references are
+recognized by the parser. The syntax tree keeps the range in written order and
+keeps the source span of each indexed reference. Vector declarations and indexed
+references are reported as unsupported for compilation and simulation.
+
 ## 2. Analog
 
   Construct                          v0.1

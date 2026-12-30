@@ -23,6 +23,36 @@ def values(design):
             isinstance(d.declarators[0].initializer, SyntaxLiteral)}
 
 
+@pytest.mark.parametrize(("body", "diagnostic", "spelling"), [
+    ("input [4:0] bus; electrical [4:0] bus, out;",
+     "vector port declarations are unsupported", "bus"),
+    ("input bus; output out; electrical bus, out; analog begin V(out) <+ V(bus[0]); end",
+     "indexed references are unsupported", "bus[0]"),
+])
+def test_project_reports_unsupported_vector_construct(tmp_path, body, diagnostic, spelling):
+    source = f"module top(bus, out); {body} endmodule"
+    design = build(tmp_path, source)
+    assert design.module is None
+    (error,) = design.diagnostics
+    assert error.message == diagnostic
+    assert source[error.span.start.offset:error.span.end.offset] == spelling
+
+
+@pytest.mark.parametrize(("body", "diagnostic", "spelling"), [
+    ("electrical a; analog begin V(zz) <+ 1; end", "undefined symbol 'zz'", "zz"),
+    ("electrical a; analog begin V(a, zz) <+ 1; end", "undefined symbol 'zz'", "zz"),
+    ("electrical a; analog begin V(zz[0]) <+ 1; end", "indexed references are unsupported", "zz[0]"),
+    ("integer n; initial zz = 1;", "undefined symbol 'zz'", "zz"),
+])
+def test_project_reports_undefined_write_target(tmp_path, body, diagnostic, spelling):
+    source = f"module top; {body} endmodule"
+    design = build(tmp_path, source)
+    assert design.module is None
+    (error,) = design.diagnostics
+    assert error.message == diagnostic
+    assert source[error.span.start.offset:error.span.end.offset] == spelling
+
+
 def test_two_instances_have_distinct_state_and_overrides(tmp_path):
     source = """module child; parameter integer gain=1; integer state;
     initial state=gain; endmodule

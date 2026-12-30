@@ -11,7 +11,7 @@ identifier_list: IDENTIFIER ("," IDENTIFIER)*
             | discipline_declaration | nature_declaration | connectmodule_declaration
             | task_declaration | complex_declaration | class_declaration | interface_declaration
 ?declaration: port_declaration | parameter_declaration | variable_declaration | net_declaration
-port_declaration: direction data_type? declarator_list ";"
+port_declaration: direction data_type? dimension* declarator_list ";"
 direction: "input" | "output" | "inout"
 parameter_declaration: "parameter" data_type declarator_list ";"
 variable_declaration: variable_type dimension* declarator_list ";"
@@ -38,7 +38,7 @@ edge: "posedge" | "negedge"
 ?statement: contribution | assignment ";" | delay_statement
           | if_statement | case_statement | event_statement | ";"
 contribution: expression "<+" expression ";"
-assignment: IDENTIFIER ("[" expression "]")* assignment_operator assignment_delay? expression
+assignment: reference assignment_operator assignment_delay? expression
 assignment_operator: "=" | "<="
 assignment_delay: "#" "(" expression ")"
 delay_statement: "#" expression statement_or_block
@@ -62,7 +62,8 @@ event_statement: "@" "(" event_expression_list ")" statement_or_block
 ?product: power (("*" | "/" | "%") power)*
 ?power: unary ["**" power]
 ?unary: UNARY_OP unary | atom
-?atom: NUMBER | STRING | call | IDENTIFIER | "(" expression ")" | concatenation
+?atom: NUMBER | STRING | call | reference | "(" expression ")" | concatenation
+reference: IDENTIFIER ("[" expression "]")*
 concatenation: "{" [expression_list] "}"
 call: IDENTIFIER "(" [expression_list] ")"
 expression_list: expression ("," expression)*
