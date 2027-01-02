@@ -25,7 +25,7 @@ elaborator both call it. Elaboration additionally binds whole vectors and positi
 - An index outside the declared range must fail.
 
 ### Task 1: Expansion pass
-- [x] Test `tests/frontend/test_vector_ports.py`: order, ranges, indices and every rejection.
+- [x] Test `tests/frontend/test_vector_syntax.py`: order, ranges, indices and every rejection.
 - [x] Add `expand_vectors(module: SyntaxModule) -> VectorExpansion(module, vectors, diagnostics)`.
 - [x] Call it from `_analyze_module`.
 

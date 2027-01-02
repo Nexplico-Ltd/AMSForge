@@ -452,3 +452,15 @@ def test_tool_dependent_core_tests_may_not_be_skipped_in_the_broad_stage():
         ("tests/probes/test_fst_export.py::test_export", "pinned FST tools are unavailable"),
     ):
         assert not _broad_skip_is_optional(node, reason), node
+
+
+def test_test_module_names_are_unique_for_whole_suite_collection():
+    # The broad stage collects tests/ in one process, where pytest imports a file by its path below
+    # the nearest parent without __init__.py. Pull-request CI never collects all directories at once.
+    modules = {}
+    for path in sorted((ROOT / "tests").rglob("test_*.py")):
+        root = path.parent
+        while (root / "__init__.py").is_file():
+            root = root.parent
+        modules.setdefault(path.relative_to(root).as_posix(), []).append(path.relative_to(ROOT).as_posix())
+    assert {name: paths for name, paths in modules.items() if len(paths) > 1} == {}
