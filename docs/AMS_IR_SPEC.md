@@ -148,9 +148,9 @@ All other declarations and references retain the schema 1.0 meaning.
 
 Schema 1.1 validation rejects missing or unknown direction values, directions
 on non-ports, ports omitted from or added to the root `ports` array, and
-electrical input ports used as contribution targets. The latter diagnostic
-points to the contribution and its target. Output and inout ports may be
-contribution targets. Backends must render the recorded direction and must not
+electrical input ports used as voltage contribution targets. The latter
+diagnostic points to the contribution and its target. A current contribution may
+target any electrical port; releases up to 1.0.0 reject it on inputs (ADR-049). Backends must render the recorded direction and must not
 silently reinterpret a port as `inout`.
 
 Readers continue to accept schema 1.0 using its exact field set. Since schema
@@ -364,7 +364,12 @@ JSON pointer. Backend node/source names are excluded. IDs are globally unique.
 Electrical declarations/ports have analog domain; mutable event variables have
 no analog domain. Validation checks both projected domains independently plus
 bridge ownership and mapping. A2D targets have no source writer. Projections
-preserve IDs/spans and use analog schema 1.1 and event schema 1.7 contracts.
+preserve IDs/spans and use event schema 1.7 and analog schema 1.1, or 1.9 when
+the analog processes contain `ddt` under the schema 1.9 rules below.
+
+**Migration note (ADR-049):** releases up to 1.0.0 reject `ddt` in schema 1.8.
+The structure is unchanged, so existing 1.8 documents stay valid; an older
+reader rejects a 1.8 document that contains `ddt`.
 
 ## Schema 1.9: Restricted Pure-Analog Time Derivatives
 
@@ -372,7 +377,8 @@ Pure-analog source containing eligible `ddt` emits schema 1.9 with the
 root and direction-preserving declarations of schema 1.1. The `ddt`
 expression has exactly one `probe_v` operand, real result, source span, and
 null literal/symbol/operator fields. Event processes and bridges are absent.
-Older schemas, including mixed schema 1.8, reject this kind. Pure analog
+Schemas 1.0 to 1.7 reject this kind; mixed schema 1.8 admits it in its analog
+processes. Pure analog
 without `ddt` still emits 1.1; other existing source classes retain their
 versions. Canonical readers/writers preserve legacy contracts.
 

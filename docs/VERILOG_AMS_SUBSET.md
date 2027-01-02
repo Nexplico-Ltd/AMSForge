@@ -272,13 +272,24 @@ or integer scheduler delays.
 
 ## Restricted Time-Derivative Compilation
 
-`ddt(V(node))` and `ddt(V(a,b))` are supported in unconditional pure-analog
-current contributions with finite constant scaling and sums/differences.
-Compilation preserves them in schema 1.9 and emitted Verilog-A. Other
-derivative operands/contexts, nested/nonlinear/dynamic derivative expressions,
-parameter initializers, and mixed derivatives are rejected. The existing
-input-port contribution prohibition remains. This does not imply original
-CP-PLL execution or successful physical LPF acceptance.
+`ddt(V(node))` and `ddt(V(a,b))` are supported in unconditional analog
+current contributions with finite constant scaling and sums/differences, in
+pure-analog modules and in the analog partition of mixed-signal modules.
+Compilation preserves them in the IR and emitted Verilog-A. Other derivative
+operands/contexts, including event processes, nested/nonlinear/dynamic
+derivative expressions, and parameter initializers are rejected.
+
+## Current Loads on Electrical Inputs
+
+An electrical `input` port may be the target of a current contribution, for
+example `I(bias, gnd) <+ V(bias, gnd) / 1000.0;`. The port stays an input in
+AMS-IR, project binding and emitted Verilog-A. AMSForge does not prove that the
+load is passive. A voltage contribution whose target names an input port is
+rejected, because it would drive the input.
+
+A loaded input is not a contribution-free model input. It can be recorded by a
+probe plan only when its state is derivative-backed, and it cannot be the node
+of an `ideal_source` observation.
 
 ## Explicit Project Parsing Checkpoint
 

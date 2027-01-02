@@ -393,14 +393,15 @@ def _validate_plain_ir(module: IRModule, *, extended: bool = False) -> None:
             expression(node.value)
             if node.target.kind not in {"probe_v", "probe_i"}:
                 _fail("contribution target must be a V/I probe", node.span)
-            for operand in node.target.operands:
+            # A current into an input is a load; only a voltage contribution would drive it.
+            for operand in node.target.operands if node.target.kind == "probe_v" else ():
                 if operand.kind != "reference":
                     continue
                 declaration = declarations.get(operand.symbol)
                 if (declaration is not None and declaration.kind == "port"
                         and declaration.port_direction is PortDirection.INPUT
                         and declaration.domain is Domain.ANALOG):
-                    _fail("electrical input port cannot be a contribution target", node.span)
+                    _fail("electrical input port cannot be a voltage contribution target", node.span)
             derivative_value = normalize_expression(node.value)
             if contains_derivative(derivative_value):
                 if not unconditional or node.target.kind != 'probe_i':

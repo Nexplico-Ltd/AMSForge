@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.1",
+  "module": "mixed_state",
+  "bridges": {
+    "a2d": [],
+    "d2a": [
+      {
+        "id": "drive",
+        "source": "mode",
+        "channel": "drive",
+        "quantity": "voltage",
+        "value_map": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            1.0
+          ]
+        ],
+        "update": "ideal"
+      }
+    ],
+    "sampled_real": [
+      {
+        "id": "level",
+        "target": "level",
+        "channel": "level",
+        "quantity": "voltage",
+        "encoding": "real",
+        "sample": "arrival_snapshot"
+      },
+      {
+        "id": "loaded",
+        "target": "loaded",
+        "channel": "loaded",
+        "quantity": "voltage",
+        "encoding": "real",
+        "sample": "arrival_snapshot"
+      }
+    ]
+  },
+  "runtime": {
+    "tick_period_seconds": {
+      "numerator": 1,
+      "denominator": 1000000
+    }
+  },
+  "backends": {
+    "ngspice": {
+      "a2d": [],
+      "d2a": [
+        {
+          "channel": "drive",
+          "source_name": "Vdrive",
+          "source_kind": "voltage"
+        }
+      ],
+      "max_step_seconds": {
+        "numerator": 1,
+        "denominator": 1000000
+      },
+      "wall_timeout_seconds": 30,
+      "sampled_real": [
+        {
+          "channel": "level",
+          "node": "state"
+        },
+        {
+          "channel": "loaded",
+          "node": "bias"
+        }
+      ]
+    }
+  }
+}

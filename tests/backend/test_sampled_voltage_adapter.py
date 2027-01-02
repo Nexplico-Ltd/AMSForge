@@ -213,3 +213,13 @@ def test_streamed_loader_uses_the_verified_resolved_binary(tmp_path, monkeypatch
     adapter.initialize(a2d,d2a)
     assert loaded == [expected]
     adapter.close(); sink.abort()
+
+
+def test_grounded_model_port_is_not_an_observed_state_node(tmp_path):
+    from amsforge.backends.ngspice.mixed_compile import bound_capacitor_state_nodes
+    from tests.ir.test_project_ir import build
+    module = build(tmp_path, '''module top(p,g); inout p,g; electrical p,g;
+      analog begin I(p,g)<+1e-12*ddt(V(p,g)); end endmodule''')
+    # ngspice has no voltage vector for its ground node, under either of its names.
+    for ground in ('0', 'GND'):
+        assert bound_capacitor_state_nodes(module, f'N1 state {ground} af_instance\n'.encode()) == ('state',)

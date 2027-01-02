@@ -50,7 +50,9 @@ This is an explicitly adapted LPF block test, not original CP-PLL execution
 or final M4 acceptance. Upstream identity, hashes, the one-line port change,
 and historical license evidence are recorded in provenance.json. The upstream
 project is [aporiachip/cp-pll-verilogams](https://github.com/aporiachip/cp-pll-verilogams).
-The original source remains rejected because it contributes to an input port.
+The original source was rejected when this test was accepted, because it
+contributes a current to an input port. It compiles since ADR-049; this test
+keeps the adapted copy.
 
 The executable model changes only input in to inout in. It preserves the
 upstream negative resistor/capacitor contributions, including unused r3/c3

@@ -1,0 +1,23 @@
+// Copyright 2026 Nexplico Ltd. Licensed under the Apache License, Version
+// 2.0. See LICENSE and NOTICE in the project root.
+module mode_control(mode);
+  output logic mode = 0;
+  initial #100 mode = 1;
+endmodule
+
+module mixed_state(bias, drive, state, out, gnd);
+  input bias, drive;
+  inout state, gnd;
+  output out;
+  electrical bias, drive, state, out, gnd;
+  logic mode, clk = 0;
+  real level, loaded;
+  mode_control control(mode);
+  analog begin
+    // tau is 50 us; the discrete mode moves the target from 0 V to 1 V.
+    I(state, gnd) <+ 50e-9 * ddt(V(state, gnd)) + (V(state, gnd) - V(drive, gnd)) / 1000.0;
+    I(bias, gnd) <+ V(bias, gnd) / 1000.0;
+    V(out, gnd) <+ V(state, gnd);
+  end
+  always #10 clk = 1 - clk;
+endmodule

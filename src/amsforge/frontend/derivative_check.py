@@ -7,7 +7,7 @@ from amsforge.frontend.semantic import Domain
 from amsforge.frontend.syntax import DeclarationKind, ProcessKind, SyntaxCall, SyntaxContribution
 
 
-def check_source_derivatives(module, expressions, *, mixed=False):
+def check_source_derivatives(module, expressions):
     calls = [e for e in expressions if e.kind == 'call:ddt']
     if not calls:
         return ()
@@ -24,31 +24,30 @@ def check_source_derivatives(module, expressions, *, mixed=False):
     def reject(message, span):
         diagnostics.append(Diagnostic('AF2010',Severity.ERROR,DiagnosticCategory.SEMANTIC,
                                       message,span,'ddt',SupportStatus.INVALID))
-    if not mixed:
-        for process in module.processes:
-            if process.kind is not ProcessKind.ANALOG:
+    for process in module.processes:
+        if process.kind is not ProcessKind.ANALOG:
+            continue
+        for statement in process.statements:
+            if not (isinstance(statement,SyntaxContribution) and isinstance(statement.target,SyntaxCall)
+                    and statement.target.function.lower()=='i'):
                 continue
-            for statement in process.statements:
-                if not (isinstance(statement,SyntaxContribution) and isinstance(statement.target,SyntaxCall)
-                        and statement.target.function.lower()=='i'):
-                    continue
-                nested = [e for e in calls if statement.value.span.start.offset<=e.span.start.offset
-                          and e.span.end.offset<=statement.value.span.end.offset]
-                if not nested:
-                    continue
-                covered.update(e.span for e in nested)
-                try:
-                    validate_derivative_value(normalize_expression(lookup[statement.value.span]),parameters)
-                    for derivative in nested:
-                        if len(derivative.operands)==1:
-                            for ref in derivative.operands[0].operands:
-                                symbol=ref.resolved_symbol
-                                if (symbol is None or symbol.domain is not Domain.ANALOG
-                                        or symbol.kind not in {'electrical','port'}):
-                                    raise DerivativeError('ddt voltage probe requires electrical nodes',ref.span)
-                except DerivativeError as error:
-                    reject(str(error),error.span)
+            nested = [e for e in calls if statement.value.span.start.offset<=e.span.start.offset
+                      and e.span.end.offset<=statement.value.span.end.offset]
+            if not nested:
+                continue
+            covered.update(e.span for e in nested)
+            try:
+                validate_derivative_value(normalize_expression(lookup[statement.value.span]),parameters)
+                for derivative in nested:
+                    if len(derivative.operands)==1:
+                        for ref in derivative.operands[0].operands:
+                            symbol=ref.resolved_symbol
+                            if (symbol is None or symbol.domain is not Domain.ANALOG
+                                    or symbol.kind not in {'electrical','port'}):
+                                raise DerivativeError('ddt voltage probe requires electrical nodes',ref.span)
+            except DerivativeError as error:
+                reject(str(error),error.span)
     for call in calls:
         if call.span not in covered:
-            reject('ddt requires an unconditional pure-analog current contribution',call.span)
+            reject('ddt requires an unconditional analog current contribution',call.span)
     return tuple(diagnostics)

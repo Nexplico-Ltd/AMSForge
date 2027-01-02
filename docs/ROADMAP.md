@@ -779,8 +779,8 @@ measured source identities. CP-PLL is outside required M4.1 release qualificatio
 Limited header input, K/p literal parsing, and restricted ddt compilation
 are implemented. Independent capacitor and explicitly port-adapted LPF
 physical acceptance passed in pinned Docker and Podman environments; see
-acceptance/cp-pll-lpf-ddt.md. Existing input-port rejection and original LPF
-contribution signs are preserved.
+acceptance/cp-pll-lpf-ddt.md. Original LPF contribution signs are
+preserved; ADR-049 later allowed its current contribution to an input port.
 
 The explicitly adapted, noise-free CP-PLL loop also passed its frozen six-run
 40 us physical acceptance under Docker and Podman. Two 10 ps nominal runs and

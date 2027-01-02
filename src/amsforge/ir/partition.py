@@ -21,7 +21,12 @@ class MixedPartitions:
 
 
 def _domain_views(module: IRModule) -> tuple[IRModule, IRModule]:
-    analog = replace(module, schema_version='1.1',
+    def has_derivative(value):
+        if isinstance(value, tuple):
+            return any(has_derivative(item) for item in value)
+        return is_dataclass(value) and (isinstance(value, IRExpr) and value.kind == 'ddt'
+                                        or any(has_derivative(getattr(value, field.name)) for field in fields(value)))
+    analog = replace(module, schema_version='1.9' if has_derivative(module.analog_processes) else '1.1',
         declarations=tuple(d for d in module.declarations if d.domain is Domain.ANALOG or d.kind == 'parameter'),
         event_processes=(), bridges=())
     parameter_names = {d.name for d in module.declarations if d.kind == 'parameter'}

@@ -13,7 +13,7 @@ from amsforge.frontend.project_parser import parse_compilation_unit
 from amsforge.frontend.semantic import Domain, ValueType
 from amsforge.frontend.source import SourceSpan
 from amsforge.frontend.syntax import (
-    DeclarationKind, PortDirection, SyntaxAssignment, SyntaxBinary,
+    DeclarationKind, PortDirection, SyntaxAssignment, SyntaxCall, SyntaxBinary,
     SyntaxConditional, SyntaxContribution, SyntaxDeclaration, SyntaxDeclarator,
     SyntaxIndexedReference, SyntaxLiteral, SyntaxModule, SyntaxReference, SyntaxUnary,
 )
@@ -266,10 +266,12 @@ class _Elaborator:
                 raise _Failure(f"undefined symbol '{node.name}'", node.span)
         # Every reference is resolved above, so write targets can be looked up directly.
         for node in _walk(module):
-            if isinstance(node, SyntaxContribution):
+            # A current into an input is a load; only a voltage contribution would drive it.
+            if (isinstance(node, SyntaxContribution) and isinstance(node.target, SyntaxCall)
+                    and node.target.function.lower() == "v"):
                 for ref in _walk(node.target):
                     if isinstance(ref, SyntaxReference) and symbols[ref.name].port_direction is PortDirection.INPUT:
-                        raise _Failure("contribution into an input port is unsupported", ref.span)
+                        raise _Failure("voltage contribution into an input port is unsupported", ref.span)
             if isinstance(node, SyntaxAssignment) and isinstance(node.target, SyntaxReference):
                 if symbols[node.target.name].port_direction is PortDirection.INPUT:
                     raise _Failure("event input port cannot have a process writer", node.target.span)

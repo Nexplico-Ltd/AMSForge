@@ -135,10 +135,10 @@ def test_pinned_external_lpf_acceptance(launcher,tmp_path):
         assert manifest['project_revision']==revision
         return artifacts/name
 
-    invalid=run([*prefix,image,'simulate','/workspace/benchmarks/cp_pll/upstream/lpf.vams',
-                 '--testbench','/workspace/benchmarks/cp_pll/lpf.cir','--output-dir','/artifacts/original'])
-    assert invalid.returncode!=0 and 'input port' in invalid.stderr,invalid.stdout+invalid.stderr
-    assert not (artifacts/'original').exists()
+    # The unmodified filter loads its input port with a current, which is supported (ADR-049).
+    original=run([*prefix,image,'compile','/external-cp-pll/upstream/lpf.vams',
+                  '--emit-ir','/artifacts/original.ir.json'])
+    assert original.returncode==0,original.stdout+original.stderr
     runs=[simulate(f'lpf-{n}','lpf_inout.vams') for n in (1,2)]
     for n in (1,2):
         emitted=run([*prefix,image,'compile','/external-cp-pll/lpf_inout.vams',

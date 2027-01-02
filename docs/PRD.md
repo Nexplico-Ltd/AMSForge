@@ -237,8 +237,8 @@ New source compilation emits AMS-IR 1.1 semantics, including the declared
 direction of each port. The reader remains compatible with AMS-IR 1.0. Since
 1.0 has no port direction, the ngspice backend rejects a 1.0 module that has
 ports rather than guessing their direction; a 1.0 module without ports remains
-eligible. Electrical input ports cannot be contribution targets and must fail
-with a source-located diagnostic.
+eligible. Electrical input ports cannot be voltage contribution targets and must
+fail with a source-located diagnostic; current loads on them are allowed (ADR-049).
 
 The lowering layer converts IR into a small backend-specific representation;
 a separate renderer emits Verilog-A and an ngspice netlist template. The

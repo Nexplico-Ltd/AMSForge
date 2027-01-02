@@ -119,7 +119,7 @@ def test_parameter_specialization_supports_parent_and_forward_constants(tmp_path
     ('module top; parameter real a=1.0/0.0; endmodule', 'invalid constant'),
     ('module top; integer x; initial x=1; initial x=2; endmodule', 'multiple process writers'),
     ('module c(o); output integer o; initial o=1; endmodule module top; integer x; c a(.o(x)); c b(.o(x)); endmodule', 'multiple event drivers'),
-    ('module c(i); input i; electrical i; analog begin I(i)<+1; end endmodule module top; electrical x; c u(.i(x)); endmodule', 'input port'),
+    ('module c(i); input i; electrical i; analog begin V(i)<+1; end endmodule module top; electrical x; c u(.i(x)); endmodule', 'input port'),
     ('module top; integer x; initial x=missing; endmodule', 'undefined symbol'),
     ('module top; integer x; child u(); child u(); endmodule module child; endmodule', 'duplicate instance'),
     ('module top; endmodule module unused; integer x; initial x=missing; endmodule', 'undefined symbol'),
@@ -181,3 +181,9 @@ def test_probe_elaboration_metadata_is_immutable(tmp_path):
     assert design.canonical_symbols
     with pytest.raises(FrozenInstanceError):
         design.aliases[0].declaration_span = None
+
+
+def test_child_input_port_accepts_a_current_load(tmp_path):
+    design = build(tmp_path, '''module c(i); input i; electrical i; analog begin I(i)<+V(i)/1000.0; end endmodule
+      module top(x); input x; electrical x; c u(.i(x)); endmodule''')
+    assert not design.diagnostics

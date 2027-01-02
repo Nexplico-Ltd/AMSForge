@@ -1160,3 +1160,26 @@ models, which ngspice rejected later. Models are not split automatically. A writ
 that is not provably 0 or 1 is rejected, because truncation is not modeled. The parser tables changed.
 
 **Supersedes:** Nothing.
+
+## ADR-049 --- Analog State in Mixed Modules and Current Loads on Inputs
+
+**Date:** 2027-01-01
+
+**Status:** Proposed; accepted when the owner merges it.
+
+**Decision:** The restricted `ddt` subset of ADR-014 is also admitted in the analog partition of a
+mixed-signal module, with every restriction on operands and contexts unchanged. Mixed schema 1.8 keeps
+its structure, and its analog view uses schema 1.9 when `ddt` occurs. An electrical `input` port may be
+the target of a current contribution in every schema. A voltage contribution that names an input port
+is still rejected. A model port bound to ngspice ground is not an observable capacitor state.
+
+**Evidence:** public issue `Nexplico-Ltd/AMSForge#2` and
+`tests/integration/test_mixed_analog_state.py`: the state follows both the analytic response and the
+analog-only circuit across a bridged mode change, and 1 uA into a 1 kOhm input load gives 1 mV.
+
+**Consequences:** Port direction describes the interface, not the absence of current. Passivity is not
+proven. Releases up to 1.0.0 reject the newly admitted documents, so the next release is a minor one.
+The unmodified upstream CP-PLL filter now compiles; the accepted evidence for the adapted copy is
+unchanged. A new schema for mixed `ddt` was rejected: 1.8 is provisional and its structure is the same.
+
+**Supersedes:** The mixed-derivative and input-port parts of ADR-014.

@@ -32,7 +32,8 @@ def bound_capacitor_state_nodes(module,deck_bytes):
     for node in walk_nodes(analog.analog_processes):
         if isinstance(node,IRExpr) and node.kind=='ddt':
             backed.update(v.symbol for v in node.operands[0].operands if v.kind=='reference')
-    return tuple(mapping[s] for s in analog.ports if s in backed)
+    # ngspice has no voltage vector for ground, so a grounded port is not an observable state.
+    return tuple(mapping[s] for s in analog.ports if s in backed and mapping[s].casefold() not in ('0','gnd'))
 
 
 def bound_model_observation_nodes(module, deck_bytes):

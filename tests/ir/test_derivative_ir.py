@@ -83,9 +83,18 @@ def test_loaded_ir_enforces_derivative_contract(change):
     with pytest.raises((IRValidationError,ValueError)):parse_ir_json(json.dumps(data))
 
 
-def test_input_target_still_rejected_and_ordinary_schema_unchanged():
+def test_input_accepts_current_but_not_voltage_contributions():
     text=source('ddt(V(p))').replace('inout p,n;','input p; output n;')
-    with pytest.raises(IRBuildError):build_analog_ir(analyze_text(text,'input.vams'))
+    ir=build_analog_ir(analyze_text(text,'input.vams'))
+    assert parse_ir_json(render_ir_json(ir))==ir
+    assert next(d for d in ir.declarations if d.name=='p').port_direction.value=='input'
+    assert 'input af_d' in render_veriloga(lower_ngspice(ir))
+    for target in ('V(p)','V(n,p)'):
+        voltage=source('1',target=target).replace('inout p,n;','input p; output n;')
+        with pytest.raises(IRBuildError,match='input port'):build_analog_ir(analyze_text(voltage,'input.vams'))
+
+
+def test_ordinary_schema_is_unchanged():
     assert build_analog_ir(analyze_text(source('1'),'plain.vams')).schema_version=='1.1'
 
 
@@ -98,16 +107,50 @@ def test_derivative_ir_cannot_carry_events_or_bridges():
         with pytest.raises(IRValidationError):validate_ir(bad)
 
 
-def test_mixed_derivatives_rejected_before_and_after_projection():
+def test_mixed_derivative_uses_schema_18_with_a_19_analog_view():
+    from amsforge.ir.partition import partition_mixed_ir
     from tests.ir.test_mixed_ir import SOURCE,build
-    with pytest.raises(IRBuildError):build(SOURCE.replace('conductance * V(out)','conductance * ddt(V(out))'))
-    mixed=build()
-    statement=mixed.analog_processes[0].statements[0]
-    value=statement.value
-    derivative=replace(value,id='derivative_extra',kind='ddt',operands=(value.operands[1],),operator=None)
-    bad_statement=replace(statement,value=derivative)
-    bad_process=replace(mixed.analog_processes[0],statements=(bad_statement,))
-    with pytest.raises(IRValidationError):validate_ir(replace(mixed,analog_processes=(bad_process,)))
+    assert partition_mixed_ir(build()).analog.schema_version=='1.1'
+    mixed=build(SOURCE.replace('conductance * V(out)','conductance * ddt(V(out)) + V(out)'))
+    assert mixed.schema_version=='1.8'
+    assert parse_ir_json(render_ir_json(mixed))==mixed
+    analog=partition_mixed_ir(mixed).analog
+    assert analog.schema_version=='1.9'
+    assert 'ddt(V(af_d' in render_veriloga(lower_ngspice(analog))
+
+
+@pytest.mark.parametrize('old,new',[
+    ('I(out) <+ conductance * V(out);','V(out) <+ ddt(V(out));'),
+    ('I(out) <+ conductance * V(out);','if (V(out)>0) I(out) <+ ddt(V(out));'),
+    ('conductance * V(out)','V(out) * ddt(V(out))'),
+    ('reacted = 1','reacted = ddt(V(out))'),
+])
+def test_mixed_derivatives_keep_every_other_restriction(old,new):
+    from tests.ir.test_mixed_ir import SOURCE,build
+    text=SOURCE.replace(old,new)
+    assert text!=SOURCE
+    assert any(d.code=='AF2010' for d in analyze_text(text,'mixed.vams',mixed=True).diagnostics)
+    with pytest.raises(IRBuildError):build(text)
+
+
+def test_loaded_mixed_ir_enforces_derivative_contract():
+    from tests.ir.test_mixed_ir import SOURCE,build
+    data=json.loads(render_ir_json(build(SOURCE.replace('conductance * V(out)','ddt(V(out))'))))
+    data['analog_processes'][0]['statements'][0]['target']['kind']='probe_v'
+    with pytest.raises(IRValidationError,match='unconditional current contribution'):parse_ir_json(json.dumps(data))
+
+
+def test_mixed_state_with_discrete_output_port_analyzes_cleanly():
+    result=analyze_text('''module mixed_state(gnd, out, ready);
+  inout gnd; output out; output logic ready;
+  electrical gnd, out, state;
+  analog begin
+    I(state, gnd) <+ 1e-12 * ddt(V(state, gnd)) + V(state, gnd) / 1000.0;
+    V(out, gnd) <+ V(state, gnd);
+  end
+  initial ready = 0;
+endmodule''','mixed_state.vams',mixed=True)
+    assert not result.diagnostics
 
 
 def test_derivative_compile_failure_is_atomic(tmp_path):

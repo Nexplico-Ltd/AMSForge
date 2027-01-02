@@ -749,7 +749,7 @@ def _analyze_module(module: SyntaxModule, *, mixed: bool = False) -> AnalysisRes
         flatten(item)
     flat.sort(key=lambda item: (item.span.start.offset, item.span.end.offset, item.kind))
     from amsforge.frontend.derivative_check import check_source_derivatives
-    diagnostics.extend(check_source_derivatives(module, flat, mixed=mixed))
+    diagnostics.extend(check_source_derivatives(module, flat))
 
     for process in module.processes:
         for statement in _walk_statements(process.statements):

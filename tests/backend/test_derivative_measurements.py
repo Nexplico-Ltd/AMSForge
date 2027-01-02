@@ -8,7 +8,6 @@ from tests.cp_pll_workspace import sources_for_tests
 from benchmarks.cp_pll.measure import lpf_expected, read_trace, within_tolerance
 from amsforge.frontend.analyzer import analyze_source
 from amsforge.ir import build_analog_ir
-from amsforge.ir.build import IRBuildError
 
 ROOT=Path(__file__).parents[2]/'benchmarks/cp_pll'
 
@@ -20,7 +19,8 @@ def test_lpf_provenance_and_only_port_adaptation():
     assert hashlib.sha256(original).hexdigest()==provenance['original_sha256']
     assert hashlib.sha256(adapted).hexdigest()==provenance['adapted_sha256']
     assert adapted==original.replace(b'input in;',b'inout in;')
-    with pytest.raises(IRBuildError,match='input port'):build_analog_ir(analyze_source(source/'upstream/lpf.vams'))
+    # The original loads its input with a current, which needs no port adaptation (ADR-049).
+    assert build_analog_ir(analyze_source(source/'upstream/lpf.vams')).schema_version=='1.9'
     assert build_analog_ir(analyze_source(source/'lpf_inout.vams')).schema_version=='1.9'
 
 

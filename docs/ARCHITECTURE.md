@@ -254,7 +254,7 @@ The frontend prepares only reserved standard-header directives while
 preserving source positions, then parses K/p literals directly. Source
 context checking and independently loaded IR share the backend-neutral
 analog_derivatives expression grammar and coefficient evaluator. Schema 1.9
-adds a pure-analog ddt node; old/mixed schemas reject it. The ngspice adapter
+adds a ddt node; schema 1.8 admits it in analog processes (ADR-049). The ngspice adapter
 renames voltage probes and renders ddt without redefining it. OpenVAF/ngspice
 provide reactive equations, solver state, and time integration; AMSForge
 implements no finite-difference approximation. Benchmark measurement helpers
