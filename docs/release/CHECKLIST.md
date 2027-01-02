@@ -1,6 +1,9 @@
-# Initial Public Release Checklist
+# Public Release Checklist
 
-Release version: `1.0.0`
+Release version: `1.1.0`
+
+The state of the 1.1.0 gates is in [1.1.0-checklist.md](1.1.0-checklist.md). The rest of this file
+defines the gates and records the evidence of 1.0.0.
 
 1.0.0 is the first public release (ADR-047). The package version in the tree was bumped to `1.0.0`
 by the owner's instruction (2026-12-22); before that, it stayed `0.4.0`. Qualification

@@ -720,6 +720,9 @@ qualification stages. Version 1.0.0 was released on 2026-12-25 from public commi
 which the full qualification, including the physical profiles, and public CI passed. The evidence is in
 [the release checklist](release/CHECKLIST.md). License evidence for the pinned tool image is deferred
 until an image is distributed; 1.0.0 distributes none.
+Version 1.1.0 is in preparation: it adds fixed-width vectors, analog state in mixed modules and
+current loads on inputs, and fixes `EXTERNAL` source values that were applied twice. Its gates are in
+[the 1.1.0 checklist](release/1.1.0-checklist.md).
 
 ### Dependencies
 

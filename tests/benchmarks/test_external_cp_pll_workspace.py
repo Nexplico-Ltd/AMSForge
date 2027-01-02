@@ -120,3 +120,23 @@ def test_internal_directory_symlinks_are_rejected_before_container_use(tmp_path)
     model.parent.symlink_to(shared, target_is_directory=True)
     with pytest.raises(ValueError, match="source uses a symlink.*adapted/model.vams"):
         workspace.validate_source_directory(root, expected)
+
+
+@pytest.mark.parametrize("value", [None, "", "absent", "plain-file"])
+def test_missing_native_worker_fails_instead_of_skipping(monkeypatch, tmp_path, value):
+    monkeypatch.delenv("AMSFORGE_NATIVE_COSIM_WORKER", raising=False)
+    (tmp_path / "plain-file").write_text("not executable")
+    if value is not None:
+        monkeypatch.setenv("AMSFORGE_NATIVE_COSIM_WORKER", str(tmp_path / value) if value else value)
+    with pytest.raises(pytest.UsageError, match="AMSFORGE_NATIVE_COSIM_WORKER"):
+        workspace.native_worker_for_tests()
+
+
+def test_native_worker_is_mounted_read_only_and_selected(monkeypatch, tmp_path):
+    worker = tmp_path / "amsforge-cosim-worker"
+    worker.write_text("#!/bin/sh\n")
+    worker.chmod(0o755)
+    monkeypatch.setenv("AMSFORGE_NATIVE_COSIM_WORKER", str(worker))
+    assert workspace.container_worker_arguments(workspace.native_worker_for_tests()) == [
+        "--volume", f"{worker}:/native-worker/amsforge-cosim-worker:ro",
+        "--env", "AMSFORGE_NATIVE_COSIM_WORKER=/native-worker/amsforge-cosim-worker"]

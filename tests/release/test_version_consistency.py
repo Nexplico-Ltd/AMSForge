@@ -8,7 +8,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ("pyproject.toml", "src/amsforge/__init__.py", "docs/release/CHECKLIST.md", "docs/INSTALLATION.md",
-         "README.md", "docs/releases/1.0.0.md")
+         "README.md", "docs/releases/1.1.0.md")
 CLAIMS = re.compile(r"(?i)\bhas been (publicly )?released\b|\bwas published\b|\bhas been published\b")
 
 
@@ -53,8 +53,8 @@ def test_package_version_sources_agree():
 
 
 def test_release_notes_exist_for_the_target_version():
-    assert target_version(ROOT) == "1.0.0"
-    assert (ROOT / "docs/releases/1.0.0.md").is_file()
+    assert target_version(ROOT) == "1.1.0"
+    assert (ROOT / "docs/releases/1.1.0.md").is_file()
 
 
 def test_candidate_wording_while_the_package_is_behind():
@@ -63,7 +63,7 @@ def test_candidate_wording_while_the_package_is_behind():
 
 def test_installation_names_the_target_version_artifacts():
     text = (ROOT / "docs/INSTALLATION.md").read_text()
-    assert "amsforge-1.0.0-py3-none-any.whl" in text and "amsforge-0.4.0-py3-none-any.whl" not in text
+    assert "amsforge-1.1.0-py3-none-any.whl" in text and "amsforge-1.0.0-py3-none-any.whl" not in text
 
 
 def _copy(tmp_path):
@@ -76,17 +76,17 @@ def _copy(tmp_path):
 
 def test_after_the_bump_the_same_checks_pass(tmp_path):
     root = _copy(tmp_path)
-    notes = root / "docs/releases/1.0.0.md"
+    notes = root / "docs/releases/1.1.0.md"
     notes.write_text(re.sub(r"(?i)\bcandidate\b", "release", notes.read_text()))
     install = root / "docs/INSTALLATION.md"
-    install.write_text(install.read_text().replace("1.0.0 candidate", "1.0.0"))
+    install.write_text(install.read_text().replace("1.1.0 candidate", "1.1.0"))
     assert version_problems(root) == []
 
 
 def test_disagreeing_versions_and_release_claims_are_reported(tmp_path):
     root = _copy(tmp_path)
-    (root / "pyproject.toml").write_text((root / "pyproject.toml").read_text().replace("1.0.0", "0.9.9", 1))
+    (root / "pyproject.toml").write_text((root / "pyproject.toml").read_text().replace("1.1.0", "0.9.9", 1))
     readme = root / "README.md"
-    readme.write_text(readme.read_text() + "\nAMSForge 1.0.0 has been released.\n")
+    readme.write_text(readme.read_text() + "\nAMSForge 1.1.0 has been released.\n")
     problems = "\n".join(version_problems(root))
     assert "!= __version__" in problems and "claims the release already happened" in problems

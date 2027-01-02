@@ -22,7 +22,7 @@ fn identity_needs_no_python() {
     );
     let data: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(data["implementation"], "native-worker");
-    assert_eq!(data["distribution_version"], "1.0.0");
+    assert_eq!(data["distribution_version"], "1.1.0");
     assert_eq!(data["core_source_sha256"].as_str().unwrap().len(), 64);
 }
 

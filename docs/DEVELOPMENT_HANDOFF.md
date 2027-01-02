@@ -35,7 +35,8 @@ and development/CI profiles pass the installed offline public workflow with
 exact dependency pins and complete environment manifests.
 
 M4.1 prepares the initial public GitHub source release; the first public version is 1.0.0
-(candidate notes in `docs/releases/1.0.0.md`; the package version is `1.0.0`).
+(notes in `docs/releases/1.0.0.md`). The package version is `1.1.0`
+(notes in `docs/releases/1.1.0.md`).
 v0.5 development may proceed in parallel with M4.1; M4.1 publication and
 release gates remain required before the v0.5 release. The first v0.5
 increment is a diagnostic explainer based on existing `amsforge analyze
@@ -50,7 +51,7 @@ scope. The repository-local `amsforge-diagnostics` skill now wraps the
 existing analysis CLI, preserves schema 1.0 reports in a JSON envelope, and
 provides category-level links to documented next checks. It does not change
 compiler semantics or invoke a backend or simulator. The skill is not included
-in the `1.0.0` wheel or sdist and is not automatically installed into an
+in the release wheel or sdist and is not automatically installed into an
 external agent configuration. The helper's 30-second timeout and exit codes
 0/1/2 are documented in [the usage guide](AGENT_SKILL.md). Tests under
 `tests/agent` run in pull-request CI; the existing CDR exclusion remains in

@@ -52,7 +52,7 @@ def test_installed_optional_distribution_packages(tmp_path):
     from scripts.release.build_rust_runtime import inspect_optional
     directory=Path(location)
     report=inspect_optional(next(directory.glob('*.whl')),next(directory.glob('*.tar.gz')))
-    assert report['version']=='1.0.0'
+    assert report['version']=='1.1.0'
     assert report['wheel_sha256'] and report['sdist_sha256']
     assert 'Cargo.lock' in report['sdist_members']
     assert 'src/lib.rs' in report['sdist_members']

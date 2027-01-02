@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import pytest
-from tests.cp_pll_workspace import sources_for_tests
+from tests.cp_pll_workspace import native_worker_for_tests,sources_for_tests
 from tests.integration import cp_pll_containers
 
 ROOT=Path(__file__).parents[2]/'benchmarks/cp_pll'
@@ -36,7 +36,7 @@ def test_nominal_closed_loop_requires_lock_and_reference_agreement(launcher,tmp_
     assert config['backends']['ngspice']['sampled_real'][0]['node']=='cp_out'
     source=sources_for_tests()
     assert '.N(200)' in (source/'adapted/pll_top.vams').read_text()
-    container=cp_pll_containers.prepare(launcher,tmp_path,source_dir=source)
+    container=cp_pll_containers.prepare(launcher,tmp_path,source_dir=source,native_worker=native_worker_for_tests())
     reports=[];stable=None;nominal_traces=[]
     for name,step in (('nominal-1',10),('nominal-2',10),('convergence',2)):
         # The 30-minute simulator budget excludes large-trace normalization and
@@ -49,6 +49,7 @@ def test_nominal_closed_loop_requires_lock_and_reference_agreement(launcher,tmp_
         report=json.loads((container.artifacts/(name+'-acceptance.json')).read_text())
         assert report['status']=='accepted' and report['measurements']['locked']
         assert report['manifest']['project_revision']==container.revision
+        assert report['manifest']['event_engine']['implementation']=='native-worker'
         assert report['resources']['wall_seconds']<=1800
         if step==10:assert report['resources']['combined_peak_rss_bytes']<=512*1024**2
         canonical={n:(output/n).read_bytes() for n in ('model.ir.json','model.va','model.cir','origin-map.json')}

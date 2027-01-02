@@ -6,7 +6,7 @@ import math
 from fractions import Fraction
 from pathlib import Path
 import pytest
-from tests.cp_pll_workspace import sources_for_tests
+from tests.cp_pll_workspace import native_worker_for_tests,sources_for_tests
 from benchmarks.cp_pll.measure import lpf_expected,read_trace,within_tolerance
 from benchmarks.cp_pll.reference.vco import vco_reference
 from tests.integration.cp_pll_containers import prepare
@@ -37,7 +37,7 @@ def injected_lpf(t):
 @pytest.mark.parametrize('launcher',('docker','podman'))
 def test_pinned_adapted_blocks(launcher,tmp_path):
     source=sources_for_tests()
-    container=prepare(launcher,tmp_path,source_dir=source)
+    container=prepare(launcher,tmp_path,source_dir=source,native_worker=native_worker_for_tests())
     reports={}
     def simulate(name,model,deck):
         result=container.command(['simulate',f'/workspace/benchmarks/cp_pll/adapted/{model}.vams',
@@ -73,6 +73,8 @@ def test_pinned_adapted_blocks(launcher,tmp_path):
           '--until-tick','500000','--output-dir',f'/artifacts/vco-{label}'])
         assert result.returncode==0,result.stdout+result.stderr
         output=container.artifacts/f'vco-{label}'
+        engine=json.loads((output/'manifest.json').read_text())['event_engine']
+        assert engine['implementation']=='native-worker'
         mapping=json.loads((output/'origin-map.json').read_text())
         symbol=next(s['symbol'] for s in mapping['symbols'] if s['qualified']=='vco_block.clock')
         ticks=tuple(int(Fraction(**r['time'])*10**15) for r in map(json.loads,(output/'assignments.ndjson').read_text().splitlines()) if r['target']==symbol)

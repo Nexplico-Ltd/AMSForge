@@ -17,11 +17,11 @@ def test_release_docs_match_distribution_and_supported_scope():
     readme = _read("README.md")
     install = _read("docs/INSTALLATION.md")
     security = _read("SECURITY.md")
-    release = _read("docs/releases/1.0.0.md")
+    release = _read("docs/releases/1.1.0.md")
     checklist = _read("docs/release/CHECKLIST.md")
     docs = "\n".join((readme, install, security, release, checklist))
 
-    assert "1.0.0" in docs
+    assert "1.1.0" in docs
     assert ">=3.11" in install
     assert "wheel" in install.lower() and "sdist" in install.lower()
     assert "source checkout" in install.lower()
@@ -35,7 +35,7 @@ def test_release_docs_match_distribution_and_supported_scope():
 
     for path, content in (
         ("README.md", readme), ("docs/INSTALLATION.md", install),
-        ("SECURITY.md", security), ("docs/releases/1.0.0.md", release),
+        ("SECURITY.md", security), ("docs/releases/1.1.0.md", release),
         ("docs/release/CHECKLIST.md", checklist),
     ):
         for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", content):

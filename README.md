@@ -11,8 +11,9 @@ open-source analog and discrete-event simulation infrastructure.
 > are mapped to qualification evidence in the
 > [final MVP record](docs/acceptance/v04-mvp.md). Docker and Podman development
 > and CI profiles pass the installed headless workflow with pinned dependencies.
-> The first public release is `1.0.0` (GitHub source release, wheel and sdist); see the
-> [release notes](docs/releases/1.0.0.md). It is available once the
+> The current version is `1.1.0` (GitHub source release, wheel and sdist); see the
+> [release notes](docs/releases/1.1.0.md), which describe a wrong-result fix for mixed-signal
+> runs. It is available once the
 > [GitHub Releases page](https://github.com/Nexplico-Ltd/AMSForge/releases) lists it.
 
 For a clean installed package example, test setup, and version limitations,

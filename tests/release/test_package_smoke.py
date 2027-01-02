@@ -67,9 +67,9 @@ def test_installed_smoke_is_independent_of_checkout(tmp_path):
     workspace = tmp_path / "outside-checkout"
     workspace.mkdir()
 
-    report = smoke_installed(python, workspace, version="1.0.0")
+    report = smoke_installed(python, workspace, version="1.1.0")
 
-    assert report["version"] == "1.0.0"
+    assert report["version"] == "1.1.0"
     assert str(python.parent.parent) in report["module_path"]
     assert report["analysis_status"] == "supported"
     assert report["ir_schema_version"] == "1.2"
@@ -95,20 +95,20 @@ def test_installed_smoke_rejects_missing_grammar(tmp_path):
     workspace.mkdir()
 
     with pytest.raises(RuntimeError, match="grammar"):
-        smoke_installed(python, workspace, version="1.0.0")
+        smoke_installed(python, workspace, version="1.1.0")
 
 
 def test_sdist_rebuild_is_installable(tmp_path):
     python, wheel, sdist = _install_checkout_copy(tmp_path)
-    distribution_report = inspect_distributions(wheel, sdist, version="1.0.0")
+    distribution_report = inspect_distributions(wheel, sdist, version="1.1.0")
     workspace = tmp_path / "outside-checkout"
     workspace.mkdir()
 
-    report = smoke_installed(python, workspace, version="1.0.0")
+    report = smoke_installed(python, workspace, version="1.1.0")
 
     assert report["analysis_status"] == "supported"
     assert report["state"] == {"P": 2, "x": 3, "y": 4}
-    assert distribution_report["version"] == "1.0.0"
+    assert distribution_report["version"] == "1.1.0"
 
 
 @pytest.fixture(scope='session')
@@ -127,7 +127,7 @@ def test_actual_release_distributions_install_without_host_packages(tmp_path, re
     from scripts.release.package_install import qualify_distributions
     _, wheel, sdist = _install_checkout_copy(tmp_path / 'build')
     wheelhouse = release_wheelhouse
-    report = qualify_distributions(wheel, sdist, tmp_path / 'qualification', wheelhouse, version='1.0.0')
+    report = qualify_distributions(wheel, sdist, tmp_path / 'qualification', wheelhouse, version='1.1.0')
     assert report['wheel']['analysis_status'] == report['sdist']['analysis_status'] == 'supported'
     assert report['wheel_sha256'] and report['sdist_sha256']
     assert report['system_site_packages'] is False
@@ -143,12 +143,12 @@ def test_actual_release_wheel_missing_cli_module_fails(tmp_path, release_wheelho
                 target.writestr(name, source.read(name))
     wheelhouse = release_wheelhouse
     with pytest.raises(RuntimeError, match='command failed'):
-        qualify_distributions(damaged, sdist, tmp_path / 'qualification', wheelhouse, version='1.0.0')
+        qualify_distributions(damaged, sdist, tmp_path / 'qualification', wheelhouse, version='1.1.0')
 
 
 def test_installed_inspection_has_no_checkout_dependency(tmp_path):
     python,wheel,sdist=_install_checkout_copy(tmp_path)
-    report=smoke_installed(python,tmp_path/'outside',version='1.0.0')
+    report=smoke_installed(python,tmp_path/'outside',version='1.1.0')
     assert report['inspection']['values']==[None,0,0,1,0]
     assert report['inspection']['matched_assignments']==4
     assert report['inspection']['repeat_bytes_match'] is True
@@ -170,7 +170,7 @@ def test_installed_smoke_rejects_missing_parser_tables(tmp_path):
     workspace.mkdir()
 
     with pytest.raises(RuntimeError, match="parser tables"):
-        smoke_installed(python, workspace, version="1.0.0")
+        smoke_installed(python, workspace, version="1.1.0")
 
 
 def test_installed_smoke_rejects_unusable_parser_tables(tmp_path):
@@ -185,4 +185,4 @@ def test_installed_smoke_rejects_unusable_parser_tables(tmp_path):
     workspace.mkdir()
 
     with pytest.raises(RuntimeError, match="parser tables"):
-        smoke_installed(python, workspace, version="1.0.0")
+        smoke_installed(python, workspace, version="1.1.0")

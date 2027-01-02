@@ -1,19 +1,19 @@
 # Install AMSForge
 
-The first public AMSForge release is 1.0.0 (the package
-version in this tree is `1.0.0`). Python 3.11 or newer is required (`Requires-Python: >=3.11`). The wheel contains the installed
+The package version in this tree is `1.1.0`
+(see the [release notes](releases/1.1.0.md)). Python 3.11 or newer is required (`Requires-Python: >=3.11`). The wheel contains the installed
 runtime and parser grammar. The sdist contains the source needed to rebuild the
 package. Benchmarks, the test suite, and pinned container builds live in the
 full repository checkout, not in the Python distributions.
 
 ## Install a release wheel
 
-Download the `1.0.0` wheel attached to the public GitHub release after it is
+Download the `1.1.0` wheel attached to the public GitHub release after it is
 published. No package index publication is provided for this release.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install /path/to/amsforge-1.0.0-py3-none-any.whl
+.venv/bin/python -m pip install /path/to/amsforge-1.1.0-py3-none-any.whl
 ```
 
 Pip installs the declared runtime dependency from its package index. The
@@ -148,7 +148,7 @@ retained evidence.
 
 ## Optional Rust event core
 
-Adopted under ADR-030, the `amsforge-rust-runtime` 1.0.0 distribution is optional
+Adopted under ADR-030, the `amsforge-rust-runtime` 1.1.0 distribution is optional
 and built separately with
 `scripts/release/build_rust_runtime.py` (pinned Rust/cargo 1.75.0, locked inputs). The base
 wheel stays pure Python. Under ADR-033, event-only simulation defaults to Rust;

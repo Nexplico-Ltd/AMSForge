@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Mapping
 
 _SOURCE_VARIABLE = "AMSFORGE_CP_PLL_SOURCE_DIR"
+_WORKER_VARIABLE = "AMSFORGE_NATIVE_COSIM_WORKER"
 _EXPECTED_FILES = json.loads(
     (Path(__file__).parents[1] / "benchmarks/cp_pll/external_sources.json").read_text()
 )["files"]
@@ -67,6 +68,27 @@ def sources_for_tests() -> Path:
             raise pytest.UsageError("required CP-PLL benchmark requires AMSFORGE_CP_PLL_SOURCE_DIR")
         pytest.skip(MISSING_SOURCE_REASON)
     return source
+
+
+def native_worker_for_tests() -> Path:
+    """Return the worker of the default engine; configured sources without it are an error."""
+    import pytest
+
+    value = os.environ.get(_WORKER_VARIABLE)
+    if not value:
+        raise pytest.UsageError(
+            f"CP-PLL acceptance runs the default native engine; set {_WORKER_VARIABLE} "
+            "to a worker built by scripts.release.build_cosim_worker")
+    worker = Path(value).resolve()
+    if ":" in str(worker) or not worker.is_file() or not os.access(worker, os.X_OK):
+        raise pytest.UsageError(f"{_WORKER_VARIABLE} is not a usable executable: {value}")
+    return worker
+
+
+def container_worker_arguments(worker: Path) -> list[str]:
+    """Mount the host-built worker; the CI image contains only the Python package."""
+    target = "/native-worker/amsforge-cosim-worker"
+    return ["--volume", f"{worker}:{target}:ro", "--env", f"{_WORKER_VARIABLE}={target}"]
 
 
 def container_source_mounts(source: Path) -> list[str]:

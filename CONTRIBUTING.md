@@ -14,7 +14,7 @@ PYTHONPATH=src:. .venv/bin/python -m pytest tests -q
 Release changes must preserve the package version, distribution-content
 policy, and public qualification gates. Pull-request CI does not replace the
 full Docker/Podman physical qualification required for a release candidate.
-See [the 1.0.0 release checklist](docs/release/CHECKLIST.md).
+See [the release checklist](docs/release/CHECKLIST.md).
 
 AMSForge welcomes contributions in parsers, language semantics,
 mixed-signal runtime design, ngspice/VAF integration, verification,

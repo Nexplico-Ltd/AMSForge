@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "amsforge-cosim-worker"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "amsforge-rust-runtime",
  "flate2",
@@ -18,7 +18,7 @@ dependencies = [
 
 [[package]]
 name = "amsforge-rust-runtime"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "num-bigint",
  "num-traits",

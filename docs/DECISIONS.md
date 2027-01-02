@@ -1165,7 +1165,7 @@ that is not provably 0 or 1 is rejected, because truncation is not modeled. The 
 
 **Date:** 2027-01-01
 
-**Status:** Proposed; accepted when the owner merges it.
+**Status:** Accepted by the owner (merged 2027-01-02).
 
 **Decision:** The restricted `ddt` subset of ADR-014 is also admitted in the analog partition of a
 mixed-signal module, with every restriction on operands and contexts unchanged. Mixed schema 1.8 keeps

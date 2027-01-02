@@ -115,7 +115,14 @@ The optional physical test executes the composed project with the supplied
 adapted models mounted read-only at their recorded logical container paths.
 Its own policy/decks/reference data come from this source checkout:
 
+The block and loop tests run the default `rust-native` engine. The CI image has no
+native worker, so build it on a host whose glibc is not newer than the image's
+(Ubuntu 24.04) and select it with `AMSFORGE_NATIVE_COSIM_WORKER`; the tests mount it
+read-only and fail when it is missing. The results recorded below predate this engine.
+
 ```sh
+RUSTUP_TOOLCHAIN=1.75.0 PYTHONPATH=src:. python -m scripts.release.build_cosim_worker --output artifacts/cosim-worker
+export AMSFORGE_NATIVE_COSIM_WORKER="$PWD/artifacts/cosim-worker/amsforge-cosim-worker"
 AMSFORGE_REQUIRE_CP_PLL_CONTAINERS=1 PYTHONPATH=src:. python -m pytest \
   tests/integration/test_container_cp_pll_blocks.py \
   tests/integration/test_container_cp_pll_closed_loop.py \
@@ -131,7 +138,7 @@ Derived testbench and bridge settings use fixed captured paths in `/artifacts`
 so canonical IR paths remain comparable. The recorded hashes identify the exact
 captured bytes, including the refinement's explicit step setting.
 
-The historical complete-loop command remains available with external sources:
+The complete-loop command uses the same external sources and worker selection:
 
 ```sh
 AMSFORGE_REQUIRE_CP_PLL_CONTAINERS=1 PYTHONPATH=src:. python3 -m pytest \

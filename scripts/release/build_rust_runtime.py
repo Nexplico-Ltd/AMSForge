@@ -61,12 +61,12 @@ def inspect_optional(wheel:Path,sdist:Path)->dict:
         if len(names)!=len(set(names)):raise ValueError('Duplicate optional wheel member.')
         for name in names:
             _safe(name)
-            if not (name.startswith('amsforge_rust_runtime/') or name.startswith('amsforge_rust_runtime-1.0.0.dist-info/')):
+            if not (name.startswith('amsforge_rust_runtime/') or name.startswith('amsforge_rust_runtime-1.1.0.dist-info/')):
                 raise ValueError('Unexpected optional wheel member: '+name)
-        metadata_name='amsforge_rust_runtime-1.0.0.dist-info/METADATA'
+        metadata_name='amsforge_rust_runtime-1.1.0.dist-info/METADATA'
         if metadata_name not in names:raise ValueError('Optional wheel metadata missing.')
         metadata=Parser().parsestr(archive.read(metadata_name).decode())
-        if metadata['Name'].replace('_','-')!='amsforge-rust-runtime' or metadata['Version']!='1.0.0':raise ValueError('Optional wheel version mismatch.')
+        if metadata['Name'].replace('_','-')!='amsforge-rust-runtime' or metadata['Version']!='1.1.0':raise ValueError('Optional wheel version mismatch.')
         if len([n for n in names if n.startswith('amsforge_rust_runtime/') and n.endswith('.so')])!=1:raise ValueError('Optional wheel must have one native module.')
         for license_name in ('LICENSE','NOTICE'):
             if not any(n.endswith('/licenses/'+license_name) for n in names):raise ValueError('Optional wheel license missing.')
@@ -83,7 +83,7 @@ def inspect_optional(wheel:Path,sdist:Path)->dict:
             members.add(relative)
         required={'Cargo.toml','Cargo.lock','pyproject.toml','rust-toolchain.toml','build-requirements.lock','LICENSE','NOTICE','src/lib.rs','src/python_bindings.rs','src/physical_program.rs'}
         if not required.issubset(members):raise ValueError('Optional sdist lacks locked build/source/license inputs.')
-    return dict(version='1.0.0',wheel_sha256=digest(wheel),sdist_sha256=digest(sdist),wheel_members=sorted(names),sdist_members=sorted(members))
+    return dict(version='1.1.0',wheel_sha256=digest(wheel),sdist_sha256=digest(sdist),wheel_members=sorted(names),sdist_members=sorted(members))
 
 
 def _command(argv,cwd,env,log):
@@ -101,13 +101,13 @@ def _license_wheel(wheel,packages,stage):
         retained=[]
         for path in sorted(directory.iterdir()):
             if path.is_file() and path.name.upper().startswith(('LICENSE','COPYING','NOTICE')):
-                name=f"amsforge_rust_runtime-1.0.0.dist-info/licenses/third-party/{package['name']}-{package['version']}/{path.name}"
+                name=f"amsforge_rust_runtime-1.1.0.dist-info/licenses/third-party/{package['name']}-{package['version']}/{path.name}"
                 additions[name]=path.read_bytes();retained.append(name)
         if not retained:raise ValueError('Dependency license text missing: '+package['name'])
         inventory.append(dict(name=package['name'],version=package['version'],license=package['license'],source=package['source'],notices=retained))
     with zipfile.ZipFile(wheel) as archive:entries={n:archive.read(n) for n in archive.namelist() if not n.endswith('/')}
     entries.update(additions)
-    record='amsforge_rust_runtime-1.0.0.dist-info/RECORD'
+    record='amsforge_rust_runtime-1.1.0.dist-info/RECORD'
     out=io.StringIO(newline='');writer=csv.writer(out,lineterminator='\n')
     for name,content in sorted(entries.items()):
         if name!=record:writer.writerow((name,'sha256='+base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(b'=').decode(),len(content)))
