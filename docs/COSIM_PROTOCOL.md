@@ -114,7 +114,13 @@ normalized to the requested exact endpoint to absorb accumulated solver
 representation error.
 
 D2A values update explicitly declared `EXTERNAL` sources whose deck DC values
-provide initialization. Updates are ideal and instantaneous. Same-time
+provide initialization.
+ngspice adds the DC value of an `EXTERNAL` card to the value returned by its
+callback. The callback returns the whole source value, so the generated runtime
+deck sets that DC value to 0; the user deck is not changed. Releases up to 1.0.0
+left it in place, so a nonzero DC value was applied twice during the whole run.
+Rerun such runs: checks that regenerate their runtime deck now report a mismatch.
+Updates are ideal and instantaneous. Same-time
 reevaluation is supported for capacitor-state circuits where source changes
 alter derivatives without direct observed-voltage feedthrough. Direct
 algebraic feedthrough and ngspice UIC decks are rejected in M3.2. Crossings

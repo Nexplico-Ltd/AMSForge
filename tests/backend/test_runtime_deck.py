@@ -65,3 +65,18 @@ def test_profile_runtime_deck_is_round_trip():
     assert output.count('stop when time = 0') == 1
     assert 'tran 9.9999999999999998e-13 1 0 9.9999999999999998e-13' in output
     assert output.index('.options ') < output.index('.control')
+
+
+@pytest.mark.parametrize('card,expected', [
+    # ngspice adds the card's dc to the callback value, so only the callback may own it.
+    ('Vdrive in 0 dc 0.25 external', 'Vdrive in 0 dc 0 external'),
+    ('idrive in 0 DC -1e-3 EXTERNAL', 'idrive in 0 DC 0 EXTERNAL'),
+    ('Vdrive dc 0 dc 0.25 external', 'Vdrive dc 0 dc 0 external'),
+    # Already zero, or not driven by the callback: keep the card unchanged.
+    ('Vdrive in  0 dc 0.0 external', 'Vdrive in  0 dc 0.0 external'),
+    ('Vsupply in 0 dc 0.25', 'Vsupply in 0 dc 0.25'),
+])
+def test_external_source_dc_is_owned_by_the_callback(card, expected):
+    raw = DECK.replace(b'Vdrive in 0 dc 0 external', card.encode())
+    output = api().prepare_runtime_deck(raw, max_step_seconds=Fraction(1,100), save_none=False, precision=None)
+    assert output.decode().splitlines()[0] == expected

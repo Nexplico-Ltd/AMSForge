@@ -41,7 +41,7 @@ class AcceptedVoltageReplay:
             require(len(rows)==1 and len(rows[0])>=4,'source cross: missing captured external source')
             tokens=rows[0];folded=[s.casefold() for s in tokens]
             require('external' in folded,'source cross: D2A source is not external')
-            initial=float(tokens[folded.index('dc')+1]) if 'dc' in folded else 0.0
+            initial=float(tokens[folded.index('dc',3)+1]) if 'dc' in folded[3:] else 0.0
             self.external[endpoint.channel]=finite(initial,'external DC baseline')
             if endpoint.source_kind=='voltage' and tokens[2]=='0':
                 self.ideal_nodes[tokens[1].casefold()]=endpoint.channel

@@ -49,6 +49,26 @@ def source_cross_stop_seconds(token: str) -> Fraction:
     if value<=0 or not math.isfinite(native) or native<=0:raise ValueError('source cross transient stop must be positive and representable')
     return value
 
+def _external_card(line: str) -> str:
+    """Zero the dc of an EXTERNAL source: ngspice adds it to the callback value.
+
+    The callback already returns the whole value, starting from the original dc.
+    """
+    parts = re.split(r'(\s+)', line)
+    tokens = [token.casefold() for token in parts[::2]]
+    if tokens[0][0] not in 'vi' or 'external' not in tokens[3:]:
+        return line
+    for index in range(3, len(tokens)-1):
+        if tokens[index] == 'dc':
+            try:
+                zero = float(tokens[index+1]) == 0
+            except ValueError:
+                continue  # Adapter validation rejects a nonnumeric initial value.
+            if not zero:
+                parts[2*(index+1)] = '0'
+    return ''.join(parts)
+
+
 def prepare_runtime_deck(deck_bytes: bytes, *, max_step_seconds: Fraction,
                          save_none: bool, precision: NgspiceSolverPrecision | None, source_cross: bool = False) -> bytes:
     validate_solver_deck(deck_bytes, precision)
@@ -81,5 +101,5 @@ def prepare_runtime_deck(deck_bytes: bytes, *, max_step_seconds: Fraction,
             if save_none:
                 result.append('.save none')
             result.extend(('.control', 'stop when time = 0', 'tran '+' '.join(args), '.endc'))
-        result.append(line)
+        result.append(_external_card(line))
     return ('\n'.join(result)+'\n').encode('utf-8')

@@ -86,6 +86,33 @@ fn solver_options(text: &str) -> Result<(), WorkerError> {
     }
     Ok(())
 }
+/// Zero the dc of an EXTERNAL source: ngspice adds it to the callback value.
+/// The callback already returns the whole value, starting from the original dc.
+fn external_card(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let external = line.starts_with(['v', 'V', 'i', 'I'])
+        && line
+            .split_whitespace()
+            .skip(3)
+            .any(|w| casefold::fold(w) == "external");
+    let (mut rest, mut index, mut after_dc) = (line, 0, false);
+    while !rest.is_empty() {
+        let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+        let (word, tail) = rest.split_at(end);
+        let gap = tail.len() - tail.trim_start().len();
+        let nonzero = word.parse::<f64>().is_ok_and(|v| v != 0.0);
+        out.push_str(if external && after_dc && nonzero {
+            "0"
+        } else {
+            word
+        });
+        out.push_str(&tail[..gap]);
+        after_dc = index >= 3 && casefold::fold(word) == "dc";
+        index += 1;
+        rest = &tail[gap..];
+    }
+    out
+}
 pub fn prepare(config: &BackendConfig) -> Result<PreparedDeck, WorkerError> {
     if config.probe_bindings.iter().any(|b| {
         b.key.is_empty()
@@ -208,8 +235,9 @@ pub fn prepare(config: &BackendConfig) -> Result<PreparedDeck, WorkerError> {
         external.extend(t[1..3].iter().cloned());
         let dc = t
             .iter()
+            .skip(3)
             .position(|s| s == "dc")
-            .and_then(|i| t.get(i + 1))
+            .and_then(|i| t.get(i + 4))
             .ok_or_else(|| error("external source requires explicit DC initial value"))?;
         let value = dc
             .parse::<f64>()
@@ -396,7 +424,7 @@ pub fn prepare(config: &BackendConfig) -> Result<PreparedDeck, WorkerError> {
                 ".endc".into(),
             ]);
         }
-        result.push(line.clone());
+        result.push(external_card(line));
     }
     let bytes = (result.join("\n") + "\n").into_bytes();
     Ok(PreparedDeck {
@@ -466,6 +494,47 @@ mod tests {
             }];
             assert!(prepare(&c).is_err(), "{line} {proof}");
         }
+    }
+    #[test]
+    fn external_source_dc_is_owned_by_the_callback() {
+        for (card, expected, initial) in [
+            (
+                "Vdrive input 0 dc 0.25 external",
+                "Vdrive input 0 dc 0 external",
+                0.25,
+            ),
+            (
+                "Vdrive input 0 DC -1e-3 EXTERNAL",
+                "Vdrive input 0 DC 0 EXTERNAL",
+                -1e-3,
+            ),
+            (
+                "Vdrive input  0 dc 0.0 external",
+                "Vdrive input  0 dc 0.0 external",
+                0.0,
+            ),
+        ] {
+            let mut c = config();
+            c.deck = String::from_utf8(c.deck)
+                .unwrap()
+                .replace("Vdrive input 0 dc 0 external", card)
+                .replace("R1 input", "Vsupply supply 0 dc 0.25\nR1 input")
+                .into_bytes();
+            let prepared = prepare(&c).unwrap();
+            assert!(prepared.lines.iter().any(|l| l == expected), "{card}");
+            assert!(prepared
+                .lines
+                .iter()
+                .any(|l| l == "Vsupply supply 0 dc 0.25"));
+            assert_eq!(
+                prepared.sources.values().copied().collect::<Vec<_>>(),
+                [initial]
+            );
+        }
+        assert_eq!(
+            external_card("Vdrive dc 0 dc 0.25 external"),
+            "Vdrive dc 0 dc 0 external"
+        );
     }
     #[test]
     fn non_source_transient_preserves_native_stop_spelling() {

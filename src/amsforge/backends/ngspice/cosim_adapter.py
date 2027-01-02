@@ -331,7 +331,7 @@ class NgspiceAnalogAdapter:
             if kind == "voltage" and tokens[0].casefold().startswith("v"):
                 if "dc" not in [token.casefold() for token in tokens[3:]]:
                     raise CosimError(f"external source {source_name} requires an explicit DC initial value")
-                dc_index = next(i for i, token in enumerate(tokens) if token.casefold() == "dc")
+                dc_index = next(i for i, token in enumerate(tokens) if i >= 3 and token.casefold() == "dc")
                 if dc_index + 1 >= len(tokens) or not _NUMBER.fullmatch(tokens[dc_index + 1]):
                     raise CosimError(f"external source {source_name} has an invalid DC initial value")
                 initial = float(tokens[dc_index + 1])
@@ -339,7 +339,7 @@ class NgspiceAnalogAdapter:
                 # Independent current sources use the same explicit `dc value external` form.
                 if "dc" not in [token.casefold() for token in tokens[3:]]:
                     raise CosimError(f"external source {source_name} requires an explicit DC initial value")
-                dc_index = next(i for i, token in enumerate(tokens) if token.casefold() == "dc")
+                dc_index = next(i for i, token in enumerate(tokens) if i >= 3 and token.casefold() == "dc")
                 if dc_index + 1 >= len(tokens) or not _NUMBER.fullmatch(tokens[dc_index + 1]):
                     raise CosimError(f"external source {source_name} has an invalid DC initial value")
                 initial = float(tokens[dc_index + 1])

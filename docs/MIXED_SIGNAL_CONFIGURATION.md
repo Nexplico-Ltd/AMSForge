@@ -69,7 +69,8 @@ an `N1` instance matching the generated model's port count. The runner loads
 OSDI through the shared library before circuit initialization; the deck's
 `pre_osdi` declaration is a binding contract rather than a circuit card.
 Use explicit DC-initialized `EXTERNAL` voltage/current sources and one finite
-`.tran` analysis covering the run. Includes, library file dependencies, user
+`.tran` analysis covering the run. The DC value is the source value until the first
+D2A update; it is not an offset added to D2A values. Includes, library file dependencies, user
 control sections, and unsupported file-backed stimuli are rejected.
 
 The pinned ngspice-44.2 shared library supports OpenVAF models through its

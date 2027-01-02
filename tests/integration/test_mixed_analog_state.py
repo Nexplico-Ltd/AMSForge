@@ -95,6 +95,34 @@ def test_analog_state_is_continuous_across_a_bridged_mode_change(tmp_path, backe
     assert declarations[names["bias"]]["port_direction"] == "input"
 
 
+@pytest.mark.parametrize("backend", ["python", "rust-hybrid", "rust-native"])
+@pytest.mark.parametrize("kind,cards,values", [
+    ("voltage", "Vdrive drive 0 dc 0.25 external", (0.25, 1.0)),
+    ("current", "Idrive 0 drive dc 0.25e-3 external\nRdrive drive 0 1k", (0.25e-3, 1e-3)),
+])
+def test_nonzero_initial_source_value_is_applied_once(tmp_path, backend, kind, cards, values):
+    _require_backend(backend)
+    base, output = FIXTURES / "mixed_state", tmp_path / "run"
+    bridges, deck = tmp_path / "bridges.json", tmp_path / "deck.cir"
+    config = json.loads(Path(f"{base}.bridges.json").read_text())
+    config["bridges"]["d2a"][0].update(quantity=kind, value_map=[[0, values[0]], [1, values[1]]])
+    config["backends"]["ngspice"]["d2a"][0].update(source_kind=kind, source_name=cards.split()[0])
+    bridges.write_text(json.dumps(config))
+    deck.write_text(Path(f"{base}.cir").read_text().replace("Vdrive drive 0 dc 0 external", cards))
+    assert main(["simulate", "--project", f"{base}.json", "--bridges", str(bridges),
+                 "--testbench", str(deck), "--cosim-backend", backend,
+                 "--until-tick", "400", "--output-dir", str(output)]) == 0
+    level = next(item["symbol"] for item in json.loads((output / "origin-map.json").read_text())["symbols"]
+                 if item["qualified"].split(".")[-1] == "level")
+    samples = [(float(Fraction(record["time"]["numerator"], record["time"]["denominator"])), record["value"])
+               for record in map(json.loads, (output / "sampled-voltages.ndjson").read_text().splitlines())
+               if record["target"] == level]
+    assert len(samples) >= 40
+    # The drive is 0.25 V before the mode change and 1 V after it.
+    assert [value for _, value in samples] == pytest.approx(
+        [0.25 + 0.75 * _expected(time) for time, _ in samples], abs=2e-4)
+
+
 def test_input_current_load_drops_one_millivolt(tmp_path):
     source, deck, output = tmp_path / "load.vams", tmp_path / "load.cir", tmp_path / "run"
     source.write_text("""module input_load(bias, gnd);
